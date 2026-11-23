@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { requireAdmin } from "@/lib/middleware"
+import { revalidateStorefront } from "@/lib/revalidate"
 
 const VALID_COLORS = ["BLACK", "WHITE", "BEIGE", "GREY"]
 const VALID_SIZES = ["M", "L", "XL"]
@@ -46,6 +47,8 @@ export async function POST(
       },
     })
 
+    revalidateStorefront()
+
     return NextResponse.json(variant, { status: 201 })
   } catch {
     return NextResponse.json(
@@ -83,6 +86,8 @@ export async function PATCH(
       where: { id: variantId },
       data: { stockQuantity: Number(stockQuantity) },
     })
+
+    revalidateStorefront()
 
     return NextResponse.json(variant)
   } catch {

@@ -11,14 +11,29 @@
 // هناك كمان (والعكس)، والسيرفر (lib/promotions.ts → getEligiblePromotion)
 // هو المصدر الحقيقي النهائي وقت إنشاء الأوردر على أي حال — القيم هنا
 // بس للـ UI/preview قبل ما الطلب يتبعت.
+
+// ── Kill switch لعرض الهدايا (Buy 1 Get 1 Free) ──────────────────────────
+// false = العرض معطّل بالكامل: مفيش gift picker ولا bundle box في صفحة المنتج،
+// ولا اختيار هدية في الكارت، ولا هدايا في الـ checkout، والسيرفر
+// (lib/promotions.ts) كمان بيتجاهل العرض حتى لو الـ Promotion row لسه
+// isActive: true في الداتابيز — يعني مفيش أي احتمال إن الواجهة تخفيه والسيرفر
+// يطلب هدية فالأوردر يفشل.
+// لإرجاع العرض: غيّر القيمة دي لـ true وبس — الكود كله تحتها لسه موجود زي ما هو.
+export const GIFT_PROMO_ENABLED: boolean = false
+
 export interface GiftTier {
   triggerQuantity: number
   freeQuantity: number
 }
 
-export const GIFT_TIERS: GiftTier[] = [
+// تعريف العرض نفسه (Buy 1 Get 1) — محفوظ هنا كامل حتى وهو معطّل
+const ALL_GIFT_TIERS: GiftTier[] = [
   { triggerQuantity: 1, freeQuantity: 1 },
-].sort((a, b) => b.triggerQuantity - a.triggerQuantity)
+]
+
+export const GIFT_TIERS: GiftTier[] = (GIFT_PROMO_ENABLED ? ALL_GIFT_TIERS : []).sort(
+  (a, b) => b.triggerQuantity - a.triggerQuantity
+)
 
 /** أعلى تير مستحق حاليًا (تيرد مش تراكمي — الأعلى بس اللي العميل وصله) */
 export function getEligibleGiftTier(paidQuantity: number): GiftTier | null {

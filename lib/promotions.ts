@@ -1,4 +1,5 @@
 import { db } from "@/lib/db"
+import { GIFT_PROMO_ENABLED } from "@/lib/giftTiers"
 
 export type GiftSelection = {
   variantId: string
@@ -29,6 +30,9 @@ export type PromotionResult =
  * ملحوظة: العروض متدرجة (tiered) مش تراكمية — يعني 4 قطع بتاخد نفس عرض الـ 3 قطع، مش أكتر.
  */
 export async function getEligiblePromotion(paidQuantity: number) {
+  // Kill switch — لو عرض الهدايا معطّل في lib/giftTiers.ts، السيرفر بيتجاهله
+  // تمامًا حتى لو الـ Promotion row لسه isActive: true في الداتابيز
+  if (!GIFT_PROMO_ENABLED) return null
   if (paidQuantity < 1) return null
 
   const promotions = await db.promotion.findMany({

@@ -1,8 +1,6 @@
 import Link from "next/link"
 import styles from "../../app/(store)/home.module.css"
 
-// هيرو بصورة حقيقية (تيشيرت أسود) — الجملة الكاملة "2Z Next Level."
-// سطر واحد متكامل، مش "2Z" منفصلة كـ eyebrow صغير برة العنوان.
 export function HeroSection() {
   return (
     <section className={styles.hero}>
@@ -16,7 +14,7 @@ export function HeroSection() {
         <div className={styles["hero-topbar"]}>
           <div className={styles["hero-eyebrow"]}>
             <div className={styles["hero-eyebrow-line"]} />
-            <span className={styles["hero-eyebrow-text"]}>Egypt · SS26</span>
+            <span className={styles["hero-eyebrow-text"]}>Egypt </span>
           </div>
         </div>
 

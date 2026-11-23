@@ -102,8 +102,8 @@ export default function Footer() {
 
         {/* Bottom */}
         <div style={{ borderTop: "1px solid rgba(240,237,230,0.06)", paddingTop: "24px", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "8px" }}>
-          <p style={{ fontSize: "9px", letterSpacing: "0.12em", textTransform: "uppercase", color: "rgba(240,237,230,0.2)", margin: 0 }}>© 2026 2Z</p>
-          <p style={{ fontSize: "9px", letterSpacing: "0.12em", textTransform: "uppercase", color: "rgba(240,237,230,0.2)", margin: 0 }}>Egypt</p>
+          <p style={{ fontSize: "9px", letterSpacing: "0.12em", textTransform: "uppercase", color: "rgb(240, 237, 230)", margin: 0 }}>© 2Z Store</p>
+          <p style={{ fontSize: "9px", letterSpacing: "0.12em", textTransform: "uppercase", color: "rgb(240, 237, 230)", margin: 0 }}>Egypt</p>
         </div>
 
       </div>

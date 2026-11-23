@@ -4,6 +4,7 @@ import { requireAdmin } from "@/lib/middleware"
 import { syncToSheets } from "@/lib/sheets-sync"
 import { syncOrderToBosta } from "@/lib/bosta-sync"
 import { sendPurchaseCapiEvent, getRequestMeta } from "@/lib/meta-capi"
+import { revalidateStorefront } from "@/lib/revalidate"
 
 const VALID_STATUSES = ["PENDING_PAYMENT", "PENDING", "CONFIRMED", "PAID", "SHIPPED", "DELIVERED", "CANCELLED"]
 
@@ -143,6 +144,9 @@ export async function PATCH(
 
       return updated
     }, { timeout: 30000 })
+
+    // الإلغاء بيرجّع الستوك — حدّث صفحات المتجر عشان المقاس يرجع متاح
+    if (isCancelling) revalidateStorefront()
 
     if (isNewPaidOrDelivered) {
       await syncToSheets(order)

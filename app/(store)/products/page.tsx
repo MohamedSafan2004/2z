@@ -192,7 +192,7 @@ export default async function ProductsPage() {
             fontSize: "9px", letterSpacing: "0.35em", textTransform: "uppercase",
             color: "rgba(240,237,230,0.3)", marginBottom: "14px",
           }}>
-            Collection — SS 26
+            Collection 
           </p>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: "16px" }}>
             <h1 style={{
@@ -201,15 +201,9 @@ export default async function ProductsPage() {
               fontWeight: 300, lineHeight: 1,
               color: "#f0ede6", margin: 0,
             }}>
-              Oversize<br />
-              <em style={{ color: "rgba(240,237,230,0.35)", fontStyle: "italic" }}>T-Shirts</em>
+              Our<br />
+              <em style={{ color: "rgba(240,237,230,0.35)", fontStyle: "italic" }}>Collection</em>
             </h1>
-            <p style={{
-              fontSize: "10px", letterSpacing: "0.2em", textTransform: "uppercase",
-              color: "rgba(240,237,230,0.3)", lineHeight: 2, margin: 0,
-            }}>
-              Black · White · Grey · Beige
-            </p>
           </div>
         </div>
 

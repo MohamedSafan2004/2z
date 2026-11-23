@@ -13,6 +13,7 @@ import crypto from "crypto"
 import { sendToWebhook } from "@/lib/webhook"
 import { sendOrderToWebhook } from "@/lib/order-webhook"
 import { ORDERS_PAUSED, ORDERS_PAUSED_MESSAGE } from "@/lib/store-status"
+import { revalidateStorefront } from "@/lib/revalidate"
 
 // الكود المرتبط بالـ flash offer popup — لازم يطابق اللي في app/api/leads/subscribe وapp/api/promo/validate
 const EMAIL_LINKED_PROMO_CODE = "2ZSAVE10"
@@ -317,6 +318,9 @@ export async function POST(req: NextRequest) {
 
       return newOrder
     })
+
+    // الستوك اتخصم — حدّث صفحات المتجر فورًا (Sold Out / Low stock) بدل ما نستنى الـ revalidate
+    revalidateStorefront()
 
     // ─── Abandoned checkout: علّم إن العميل اشترى ──────────────────────────────────
     // لو الرقم ده كان متسجّل كـ abandoned ولسه مش converted، نعلّمه ونبعت للينك

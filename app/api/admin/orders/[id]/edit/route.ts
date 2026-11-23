@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { requireAdmin } from "@/lib/middleware"
+import { revalidateStorefront } from "@/lib/revalidate"
 
 const MAX_ITEMS = 30
 const MAX_QTY = 99
@@ -186,6 +187,9 @@ export async function PUT(
         },
       })
     }, { timeout: 30000 })
+
+    // تعديل الأوردر ممكن يغيّر الستوك — حدّث صفحات المتجر
+    revalidateStorefront()
 
     return NextResponse.json(updated)
   } catch (error) {

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import styles from "../../app/(store)/home.module.css"
 
-const BASE_ITEMS = ["2Z Store", "Egypt SS26", "Minimal Streetwear", "Oversized Fit"]
+const BASE_ITEMS = ["2Z Store", "Winter Collection", "Coming soon!!"]
 
 // بيحسب أقل عدد تكرارات يغطي ضعف عرض الـ viewport (عشان أنيميشن الـ -50%
 // يفضل continuous من غير قفزة). دايمًا even number.
