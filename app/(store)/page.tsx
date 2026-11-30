@@ -11,7 +11,7 @@ import { StatementSection } from "@/components/home/StatementSection"
 import { HomeFooterStrip } from "@/components/home/HomeFooterStrip"
 import styles from "./home.module.css"
 
-export const revalidate = 60
+export const revalidate = 300
 
 export default function Home() {
   return (

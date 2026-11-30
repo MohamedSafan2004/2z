@@ -24,10 +24,10 @@ const colorImages: Record<string, string> = {
   BEIGE: "https://res.cloudinary.com/ghetnovd/image/upload/2z-store/tee-beige.jpg",
 }
 
-// بيتخزن لمدة 60 ثانية بدل force-dynamic — نفس السبب اللي في Home page. الصفحة دي من
+// بيتخزن لمدة 300 ثانية بدل force-dynamic — نفس السبب اللي في Home page. وبيتحدث فورًا لما الستوك أو المنتج يتغيّر (lib/revalidate.ts). الصفحة دي من
 // الأكتر زيارة في الموقع (كل من بيفتح Products) وكانت بتعمل findMany كامل
 // في *كل* زيارة بدون أي كاشينج.
-export const revalidate = 60
+export const revalidate = 300
 
 // بتضيف تحويلات Cloudinary (ضغط تلقائي + WebP + تصغير المقاس) من غير ما تلمس الصورة الأصلية
 function optimizeCloudinaryUrl(url: string, width: number): string {

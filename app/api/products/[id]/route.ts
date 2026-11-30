@@ -4,6 +4,7 @@ import { requireAdmin } from "@/lib/middleware"
 import { sanitize } from "@/lib/validation"
 import { apiRatelimit } from "@/lib/ratelimit"
 import { Prisma } from "@/app/generated/prisma/client"
+import { revalidateStorefront } from "@/lib/revalidate"
 
 export async function GET(
   req: NextRequest,
@@ -64,6 +65,8 @@ export async function PATCH(
       include: { category: true, variants: true },
     })
 
+    revalidateStorefront()
+
     return NextResponse.json(product)
   } catch {
     return NextResponse.json({ error: "Something went wrong" }, { status: 500 })
@@ -84,6 +87,8 @@ export async function DELETE(
       where: { id },
       data: { isActive: false },
     })
+
+    revalidateStorefront()
 
     return NextResponse.json({ message: "Product deleted" })
   } catch {

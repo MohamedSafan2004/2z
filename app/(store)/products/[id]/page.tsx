@@ -3,9 +3,9 @@ import type { Metadata } from "next"
 import { db } from "@/lib/db"
 import ProductDetailClient from "@/components/ProductDetailClient"
 
-// بيتخزن لمدة 60 ثانية بدل force-dynamic — نفس السبب اللي في Home وProducts. الصفحة دي بتتفتح
+// بيتخزن لمدة 300 ثانية بدل force-dynamic — نفس السبب اللي في Home وProducts. وبيتحدث فورًا لما الستوك أو المنتج يتغيّر (lib/revalidate.ts). الصفحة دي بتتفتح
 // لكل منتج، وكانت بتعمل findUnique + findMany كاملين في *كل* زيارة بدون أي كاشينج.
-export const revalidate = 60
+export const revalidate = 300
 
 const SITE_URL = "https://www.2zstore.com"
 
