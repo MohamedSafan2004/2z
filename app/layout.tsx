@@ -1,27 +1,25 @@
 import type { Metadata } from "next"
-import { Space_Mono, Cormorant_Garamond } from "next/font/google"
+import localFont from "next/font/local"
 import "./globals.css"
 import Providers from "./providers"
 import MetaPixel from "@/components/MetaPixel"
 import Clarity from "@/components/Clarity"
 
-// next/font/google بدل @import url(...) اللي كانت في globals.css: الـ @import بيخلي
-// المتصفح مضطر يستنى fonts.googleapis.com يخلص تحميله بالكامل (DNS +
-// TLS + download لسيرفر خارجي تمامًا) قبل ما يقدر يطبق أي CSS تاني جوه نفس الملف
-// (زي Tailwind) — ده رندر-بلوكينج موثق وموجود في تقرير الـ Lighthouse. next/font/google
-// بيعمل self-host للخطوط وقت الـ build (بيحملهم مرة واحدة ويخزنهم كملفات جوه
-// 2zstore.com نفسه)، فالمتصفح مش محتاج يعمل أي طلب خارجي خالص للخطوط، ومعاها
-// Next.js بيحقن preload + font-display: swap تلقائيًا.
-const spaceMono = Space_Mono({
-  subsets: ["latin"],
+// next/font/local والخطوط جاية من باكدجات @fontsource (جوه node_modules) — الـ build مش بيكلّم Google Fonts خالص.
+// لسه self-hosted على 2zstore.com مع preload و font-display: swap زي الأول
+const spaceMono = localFont({
+  src: "../node_modules/@fontsource/space-mono/files/space-mono-latin-400-normal.woff2",
   weight: "400",
   variable: "--font-space-mono",
   display: "swap",
 })
-const cormorantGaramond = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["300", "400"],
-  style: ["normal", "italic"],
+const cormorantGaramond = localFont({
+  src: [
+    { path: "../node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-300-normal.woff2", weight: "300", style: "normal" },
+    { path: "../node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-300-italic.woff2", weight: "300", style: "italic" },
+    { path: "../node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-400-italic.woff2", weight: "400", style: "italic" },
+  ],
   variable: "--font-cormorant",
   display: "swap",
 })

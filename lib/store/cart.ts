@@ -8,7 +8,9 @@ interface CartItem {
   variantId: string
   productName: string
   price: number
+  originalPrice?: number // سعر قبل الخصم — للعرض بس، الحساب الحقيقي دايمًا على price
   color: string
+  colorLabel?: string // اسم اللون اللي بيظهر للعميل (مثل "اسود محجر") — اختياري، الكارت القديم المحفوظ مفيهوش
   size: string
   quantity: number
   image?: string
@@ -34,6 +36,8 @@ interface CartStore {
   clearCart: () => void
   total: () => number
   paidQuantity: () => number
+  savings: () => number
+  syncPrices: (prices: Record<string, { price: number; originalPrice: number | null }>) => void
 
   // ─── Gift selection ───────────────────────────────────────────────────────
   setGift: (index: number, gift: GiftItem) => void
@@ -96,6 +100,28 @@ export const useCart = create<CartStore>()(
 
       paidQuantity: () =>
         get().items.reduce((sum, i) => sum + i.quantity, 0),
+
+      // إجمالي التوفير من الخصم على المنتجات (للعرض بس — total() هو اللي بيتدفع فعليًا ومش متأثر)
+      savings: () =>
+        get().items.reduce(
+          (sum, i) => sum + Math.max(0, (i.originalPrice ?? i.price) - i.price) * i.quantity,
+          0
+        ),
+
+      // بيحدّث أسعار الكارت المحفوظة بأسعار الداتابيز الحالية — عشان اللي العميل شايفه
+      // في الكارت/الشيك أوت يطابق اللي السيرفر هيحسبه بالظبط (حتى لو السعر اتغير بعد ما ضاف القطعة)
+      syncPrices: (prices) => {
+        let changed = false
+        const next = get().items.map((i) => {
+          const p = prices[i.variantId]
+          if (!p) return i
+          const orig = p.originalPrice ?? undefined
+          if (i.price === p.price && i.originalPrice === orig) return i
+          changed = true
+          return { ...i, price: p.price, originalPrice: orig }
+        })
+        if (changed) set({ items: next })
+      },
 
       // ─── Gift selection ───────────────────────────────────────────────────
       // index: ترتيب الهدية (0 للهدية الأولى، 1 للتانية لو عرض buy3get2)

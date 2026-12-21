@@ -10,13 +10,15 @@ const colorCodes: Record<Color, string> = {
   WHITE: "W",
   GREY: "GR",
   BEIGE: "BE",
+  OLIVE: "OL",
 }
 
 const stocks: Record<Color, Record<Size, number>> = {
-  BLACK: { M: 18, L: 18, XL: 18 },
-  WHITE: { M: 18, L: 18, XL: 18 },
-  GREY:  { M: 18, L: 18, XL: 18 },
-  BEIGE: { M: 20, L: 20, XL: 20 },
+  BLACK: { M: 18, L: 18, XL: 18, XXL: 0 },
+  WHITE: { M: 18, L: 18, XL: 18, XXL: 0 },
+  GREY:  { M: 18, L: 18, XL: 18, XXL: 0 },
+  BEIGE: { M: 20, L: 20, XL: 20, XXL: 0 },
+  OLIVE: { M: 0, L: 0, XL: 0, XXL: 0 },
 }
 
 async function main() {
@@ -70,6 +72,7 @@ async function main() {
         description: item.description,
         price: 700,
         categoryId: tshirts.id,
+        colorGroup: "oversize-tee",
       },
     })
 

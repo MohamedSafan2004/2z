@@ -4,6 +4,9 @@ import { useEffect, useRef } from "react"
 
 const CLARITY_PROJECT_ID = "xv5l7tqp7n"
 
+// طابور الأوامر اللي Clarity بيقراه بعد ما السكريبت بتاعه يتحمّل
+type ClarityFn = ((...args: unknown[]) => void) & { q?: unknown[] }
+
 // نفس منطق MetaPixel.tsx بالظبط، ولنفس السبب المؤكد من تريس حقيقي: حتى مع
 // lazyOnload (بعد window.onload)، clarity.js لسه بيظهر في التريس بينفذ
 // Long Task قصيرة (~98ms) بالظبط في النافذة الزمنية اللي المستخدم بيحاول
@@ -20,18 +23,18 @@ export default function Clarity() {
       if (loadedRef.current) return
       loadedRef.current = true
       cleanup()
-      ;(function (c: any, l: Document, a: string, r: string, i: string) {
-        c[a] =
-          c[a] ||
-          function () {
-            ;(c[a].q = c[a].q || []).push(arguments)
-          }
-        const t = l.createElement(r) as HTMLScriptElement
-        t.async = true
-        t.src = "https://www.clarity.ms/tag/" + i
-        const y = l.getElementsByTagName(r)[0]
-        y.parentNode?.insertBefore(t, y)
-      })(window, document, "clarity", "script", CLARITY_PROJECT_ID)
+      const w = window as unknown as { clarity?: ClarityFn }
+      if (!w.clarity) {
+        const queue: ClarityFn = (...args) => {
+          ;(queue.q = queue.q || []).push(args)
+        }
+        w.clarity = queue
+      }
+      const t = document.createElement("script")
+      t.async = true
+      t.src = "https://www.clarity.ms/tag/" + CLARITY_PROJECT_ID
+      const y = document.getElementsByTagName("script")[0]
+      y.parentNode?.insertBefore(t, y)
     }
 
     const events: (keyof WindowEventMap)[] = ["scroll", "touchstart", "pointermove", "keydown", "click"]

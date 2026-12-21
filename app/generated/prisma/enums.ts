@@ -21,7 +21,8 @@ export const Color = {
   BLACK: 'BLACK',
   WHITE: 'WHITE',
   GREY: 'GREY',
-  BEIGE: 'BEIGE'
+  BEIGE: 'BEIGE',
+  OLIVE: 'OLIVE'
 } as const
 
 export type Color = (typeof Color)[keyof typeof Color]
@@ -30,7 +31,8 @@ export type Color = (typeof Color)[keyof typeof Color]
 export const Size = {
   M: 'M',
   L: 'L',
-  XL: 'XL'
+  XL: 'XL',
+  XXL: 'XXL'
 } as const
 
 export type Size = (typeof Size)[keyof typeof Size]

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import { db } from "@/lib/db"
 import ProductDetailClient from "@/components/ProductDetailClient"
+import { getCoverImage } from "@/lib/product-images"
 
 // بيتخزن لمدة 300 ثانية بدل force-dynamic — نفس السبب اللي في Home وProducts. وبيتحدث فورًا لما الستوك أو المنتج يتغيّر (lib/revalidate.ts). الصفحة دي بتتفتح
 // لكل منتج، وكانت بتعمل findUnique + findMany كاملين في *كل* زيارة بدون أي كاشينج.
@@ -39,6 +40,7 @@ export async function generateMetadata({
       price: true,
       isActive: true,
       variants: { select: { color: true }, take: 1 },
+      images: { select: { color: true, url: true }, orderBy: { position: "asc" } },
     },
   })
 
@@ -47,7 +49,7 @@ export async function generateMetadata({
   }
 
   const color = product.variants[0]?.color || "BLACK"
-  const image = colorImages[color] || colorImages.BLACK
+  const image = getCoverImage(product.images, color) ?? (colorImages[color] || colorImages.BLACK)
   const title = `${product.name} — ${colorLabel(color)} | 2Z Store`
   const description =
     product.description?.trim() ||
@@ -82,7 +84,11 @@ async function getProduct(id: string) {
     include: {
       category: { select: { name: true } },
       variants: {
-        select: { id: true, color: true, size: true, stockQuantity: true },
+        select: { id: true, color: true, colorLabel: true, size: true, stockQuantity: true },
+      },
+      images: {
+        select: { color: true, url: true },
+        orderBy: { position: "asc" },
       },
     },
   })
@@ -108,12 +114,15 @@ async function getSuggestedProducts(currentId: string, currentCategoryId: string
       variants: {
         select: { id: true, color: true, size: true, stockQuantity: true },
       },
+      images: {
+        select: { color: true, url: true },
+        orderBy: { position: "asc" },
+      },
     },
     orderBy: { createdAt: "desc" },
   })
 
   return products
-    .filter((p) => p.category?.slug !== "sweatpants")
     .map((p) => ({
       ...p,
       price: Number(p.price),
@@ -133,7 +142,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   // دي اللي بتخلي جوجل يعرض السعر والتوفر (in stock / out of stock) جنب اللينك في نتائج البحث.
   const primaryColor = product.variants[0]?.color || "BLACK"
   const totalStock = product.variants.reduce((sum, v) => sum + v.stockQuantity, 0)
-  const productImage = colorImages[primaryColor] || colorImages.BLACK
+  const productImage = getCoverImage(product.images, primaryColor) ?? (colorImages[primaryColor] || colorImages.BLACK)
 
   const productJsonLd = {
     "@context": "https://schema.org",

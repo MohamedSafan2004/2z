@@ -161,7 +161,7 @@ export async function PUT(
               variant: { connect: { id: variant.id } },
               productNameSnapshot: variant.product.name,
               priceSnapshot: item.unitPrice,
-              colorSnapshot: variant.color,
+              colorSnapshot: variant.colorLabel || variant.color,
               sizeSnapshot: variant.size,
               quantity: item.quantity,
             },

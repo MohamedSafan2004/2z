@@ -6,9 +6,11 @@ interface CartItemLike {
   variantId: string
   productName: string
   color: string
+  colorLabel?: string
   size: string
   quantity: number
   price: number
+  originalPrice?: number
 }
 
 interface GiftItemLike {
@@ -22,6 +24,7 @@ interface OrderSummaryBodyProps {
   gifts: GiftItemLike[]
   giftDisplayValue: number
   subtotal: number
+  savings?: number
   tierDiscountAmount: number
   tierDiscountPercent: number
   promoDiscountAmount: number
@@ -41,7 +44,7 @@ interface OrderSummaryBodyProps {
 }
 
 export default function OrderSummaryBody({
-  items, gifts, giftDisplayValue, subtotal, tierDiscountAmount, tierDiscountPercent, promoDiscountAmount, shippingCost, shippingLabel, isFreeShipping, finalTotal,
+  items, gifts, giftDisplayValue, subtotal, savings = 0, tierDiscountAmount, tierDiscountPercent, promoDiscountAmount, shippingCost, shippingLabel, isFreeShipping, finalTotal,
   promoInput, onPromoInputChange, promoApplied, promoDiscount, promoLoading, promoError, promoSuccess,
   onApplyPromo, onRemovePromo,
 }: OrderSummaryBodyProps) {
@@ -52,10 +55,15 @@ export default function OrderSummaryBody({
           <div>
             <p style={{ fontSize: "16px", fontFamily: "Cormorant Garamond, serif", color: "#f0ede6" }}>{item.productName}</p>
             <p style={{ fontSize: "10.5px", color: "rgba(240,237,230,0.45)", marginTop: "4px", letterSpacing: "0.03em" }}>
-              {item.color} / {item.size} × {item.quantity}
+              {item.colorLabel || item.color} / {item.size} × {item.quantity}
             </p>
           </div>
-          <p style={{ fontSize: "13px", color: "rgba(240,237,230,0.85)", whiteSpace: "nowrap" }}>{item.price * item.quantity} EGP</p>
+          <div style={{ textAlign: "right", whiteSpace: "nowrap" }}>
+            {item.originalPrice && item.originalPrice > item.price && (
+              <p style={{ fontSize: "11px", color: "rgba(240,237,230,0.4)", margin: "0 0 2px", textDecoration: "line-through" }}>{item.originalPrice * item.quantity} EGP</p>
+            )}
+            <p style={{ fontSize: "13px", color: "rgba(240,237,230,0.85)", margin: 0 }}>{item.price * item.quantity} EGP</p>
+          </div>
         </div>
       ))}
 
@@ -90,6 +98,13 @@ export default function OrderSummaryBody({
           <span style={{ fontSize: "12.5px", color: "rgba(240,237,230,0.5)" }}>Subtotal</span>
           <span style={{ fontSize: "12.5px", color: "rgba(240,237,230,0.7)" }}>{subtotal} EGP</span>
         </div>
+
+        {savings > 0 && (
+          <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "10px" }}>
+            <span style={{ fontSize: "12.5px", color: "#c8f04f" }}>You&apos;re saving</span>
+            <span style={{ fontSize: "12.5px", color: "#c8f04f" }}>{savings} EGP</span>
+          </div>
+        )}
 
         {gifts.length > 0 && (
           <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "10px" }}>

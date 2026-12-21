@@ -1,20 +1,5 @@
 "use client"
 
-// شريط إعلاني ثابت فوق كل حاجة (فوق الـ Navbar) — زي Zara / H&M / Nike.
-// الشريط نفسه (الموضع) ثابت وبيفضل ظاهر في كل صفحات المتجر، لكن النص جواه
-// عبارة عن marquee بطيء (بيلف يمين لشمال) عشان العميل ياخد وقته يقرا العرض
-// كامل قبل ما يتكرر. السرعة هنا أبطأ بكتير من MarqueeStrip.tsx بتاع الهوم بيدج
-// (58s بدل 22s) لأن الرسالة هنا تسويقية لازم تتقرا، مش ديكور خلفي بس.
-//
-// لتغيير الرسالة: عدّل MESSAGE_PARTS بس. كل جزء عنده bold: true/false للتحكم
-// في التركيز البصري (الأجزاء المهمة بولد، والباقي عادي).
-//
-// Buy 2 Get 1 Free — DISABLED (commented out below for reference).
-// لإرجاعه: استبدل MESSAGE_PARTS تحت باللي فوق في الكومنت.
-// const MESSAGE_PARTS: { text: string; bold?: boolean }[] = [
-//   { text: "BUY 2 GET 1 FREE", bold: true },
-//   { text: "— mix any colors & sizes", bold: false },
-// ]
 const MESSAGE_PARTS: { text: string; bold?: boolean }[] = [
   { text: "SHIPPING ALL OVER EGYPT", bold: true },
   { text: "— 2-5 business days", bold: true },

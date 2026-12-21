@@ -280,6 +280,23 @@ export type EnumSizeWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumSizeFilter<$PrismaModel>
 }
 
+export type EnumColorNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.Color | Prisma.EnumColorFieldRefInput<$PrismaModel> | null
+  in?: $Enums.Color[] | Prisma.ListEnumColorFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.Color[] | Prisma.ListEnumColorFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumColorNullableFilter<$PrismaModel> | $Enums.Color | null
+}
+
+export type EnumColorNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.Color | Prisma.EnumColorFieldRefInput<$PrismaModel> | null
+  in?: $Enums.Color[] | Prisma.ListEnumColorFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.Color[] | Prisma.ListEnumColorFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumColorNullableWithAggregatesFilter<$PrismaModel> | $Enums.Color | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumColorNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumColorNullableFilter<$PrismaModel>
+}
+
 export type IntNullableFilter<$PrismaModel = never> = {
   equals?: number | Prisma.IntFieldRefInput<$PrismaModel> | null
   in?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
@@ -703,6 +720,23 @@ export type NestedEnumSizeWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumSizeFilter<$PrismaModel>
   _max?: Prisma.NestedEnumSizeFilter<$PrismaModel>
+}
+
+export type NestedEnumColorNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.Color | Prisma.EnumColorFieldRefInput<$PrismaModel> | null
+  in?: $Enums.Color[] | Prisma.ListEnumColorFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.Color[] | Prisma.ListEnumColorFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumColorNullableFilter<$PrismaModel> | $Enums.Color | null
+}
+
+export type NestedEnumColorNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.Color | Prisma.EnumColorFieldRefInput<$PrismaModel> | null
+  in?: $Enums.Color[] | Prisma.ListEnumColorFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.Color[] | Prisma.ListEnumColorFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumColorNullableWithAggregatesFilter<$PrismaModel> | $Enums.Color | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumColorNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumColorNullableFilter<$PrismaModel>
 }
 
 export type NestedEnumOrderStatusFilter<$PrismaModel = never> = {

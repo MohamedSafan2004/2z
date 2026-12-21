@@ -42,6 +42,7 @@ export type ProductVariantMinAggregateOutputType = {
   color: $Enums.Color | null
   size: $Enums.Size | null
   sku: string | null
+  colorLabel: string | null
   stockQuantity: number | null
   openingStock: number | null
 }
@@ -52,6 +53,7 @@ export type ProductVariantMaxAggregateOutputType = {
   color: $Enums.Color | null
   size: $Enums.Size | null
   sku: string | null
+  colorLabel: string | null
   stockQuantity: number | null
   openingStock: number | null
 }
@@ -62,6 +64,7 @@ export type ProductVariantCountAggregateOutputType = {
   color: number
   size: number
   sku: number
+  colorLabel: number
   stockQuantity: number
   openingStock: number
   _all: number
@@ -84,6 +87,7 @@ export type ProductVariantMinAggregateInputType = {
   color?: true
   size?: true
   sku?: true
+  colorLabel?: true
   stockQuantity?: true
   openingStock?: true
 }
@@ -94,6 +98,7 @@ export type ProductVariantMaxAggregateInputType = {
   color?: true
   size?: true
   sku?: true
+  colorLabel?: true
   stockQuantity?: true
   openingStock?: true
 }
@@ -104,6 +109,7 @@ export type ProductVariantCountAggregateInputType = {
   color?: true
   size?: true
   sku?: true
+  colorLabel?: true
   stockQuantity?: true
   openingStock?: true
   _all?: true
@@ -201,6 +207,7 @@ export type ProductVariantGroupByOutputType = {
   color: $Enums.Color
   size: $Enums.Size
   sku: string | null
+  colorLabel: string | null
   stockQuantity: number
   openingStock: number
   _count: ProductVariantCountAggregateOutputType | null
@@ -234,6 +241,7 @@ export type ProductVariantWhereInput = {
   color?: Prisma.EnumColorFilter<"ProductVariant"> | $Enums.Color
   size?: Prisma.EnumSizeFilter<"ProductVariant"> | $Enums.Size
   sku?: Prisma.StringNullableFilter<"ProductVariant"> | string | null
+  colorLabel?: Prisma.StringNullableFilter<"ProductVariant"> | string | null
   stockQuantity?: Prisma.IntFilter<"ProductVariant"> | number
   openingStock?: Prisma.IntFilter<"ProductVariant"> | number
   orderItems?: Prisma.OrderItemListRelationFilter
@@ -246,6 +254,7 @@ export type ProductVariantOrderByWithRelationInput = {
   color?: Prisma.SortOrder
   size?: Prisma.SortOrder
   sku?: Prisma.SortOrderInput | Prisma.SortOrder
+  colorLabel?: Prisma.SortOrderInput | Prisma.SortOrder
   stockQuantity?: Prisma.SortOrder
   openingStock?: Prisma.SortOrder
   orderItems?: Prisma.OrderItemOrderByRelationAggregateInput
@@ -261,6 +270,7 @@ export type ProductVariantWhereUniqueInput = Prisma.AtLeast<{
   productId?: Prisma.StringFilter<"ProductVariant"> | string
   color?: Prisma.EnumColorFilter<"ProductVariant"> | $Enums.Color
   size?: Prisma.EnumSizeFilter<"ProductVariant"> | $Enums.Size
+  colorLabel?: Prisma.StringNullableFilter<"ProductVariant"> | string | null
   stockQuantity?: Prisma.IntFilter<"ProductVariant"> | number
   openingStock?: Prisma.IntFilter<"ProductVariant"> | number
   orderItems?: Prisma.OrderItemListRelationFilter
@@ -273,6 +283,7 @@ export type ProductVariantOrderByWithAggregationInput = {
   color?: Prisma.SortOrder
   size?: Prisma.SortOrder
   sku?: Prisma.SortOrderInput | Prisma.SortOrder
+  colorLabel?: Prisma.SortOrderInput | Prisma.SortOrder
   stockQuantity?: Prisma.SortOrder
   openingStock?: Prisma.SortOrder
   _count?: Prisma.ProductVariantCountOrderByAggregateInput
@@ -291,6 +302,7 @@ export type ProductVariantScalarWhereWithAggregatesInput = {
   color?: Prisma.EnumColorWithAggregatesFilter<"ProductVariant"> | $Enums.Color
   size?: Prisma.EnumSizeWithAggregatesFilter<"ProductVariant"> | $Enums.Size
   sku?: Prisma.StringNullableWithAggregatesFilter<"ProductVariant"> | string | null
+  colorLabel?: Prisma.StringNullableWithAggregatesFilter<"ProductVariant"> | string | null
   stockQuantity?: Prisma.IntWithAggregatesFilter<"ProductVariant"> | number
   openingStock?: Prisma.IntWithAggregatesFilter<"ProductVariant"> | number
 }
@@ -300,6 +312,7 @@ export type ProductVariantCreateInput = {
   color: $Enums.Color
   size: $Enums.Size
   sku?: string | null
+  colorLabel?: string | null
   stockQuantity?: number
   openingStock?: number
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutVariantInput
@@ -312,6 +325,7 @@ export type ProductVariantUncheckedCreateInput = {
   color: $Enums.Color
   size: $Enums.Size
   sku?: string | null
+  colorLabel?: string | null
   stockQuantity?: number
   openingStock?: number
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutVariantInput
@@ -322,6 +336,7 @@ export type ProductVariantUpdateInput = {
   color?: Prisma.EnumColorFieldUpdateOperationsInput | $Enums.Color
   size?: Prisma.EnumSizeFieldUpdateOperationsInput | $Enums.Size
   sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  colorLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   openingStock?: Prisma.IntFieldUpdateOperationsInput | number
   orderItems?: Prisma.OrderItemUpdateManyWithoutVariantNestedInput
@@ -334,6 +349,7 @@ export type ProductVariantUncheckedUpdateInput = {
   color?: Prisma.EnumColorFieldUpdateOperationsInput | $Enums.Color
   size?: Prisma.EnumSizeFieldUpdateOperationsInput | $Enums.Size
   sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  colorLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   openingStock?: Prisma.IntFieldUpdateOperationsInput | number
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutVariantNestedInput
@@ -345,6 +361,7 @@ export type ProductVariantCreateManyInput = {
   color: $Enums.Color
   size: $Enums.Size
   sku?: string | null
+  colorLabel?: string | null
   stockQuantity?: number
   openingStock?: number
 }
@@ -354,6 +371,7 @@ export type ProductVariantUpdateManyMutationInput = {
   color?: Prisma.EnumColorFieldUpdateOperationsInput | $Enums.Color
   size?: Prisma.EnumSizeFieldUpdateOperationsInput | $Enums.Size
   sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  colorLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   openingStock?: Prisma.IntFieldUpdateOperationsInput | number
 }
@@ -364,6 +382,7 @@ export type ProductVariantUncheckedUpdateManyInput = {
   color?: Prisma.EnumColorFieldUpdateOperationsInput | $Enums.Color
   size?: Prisma.EnumSizeFieldUpdateOperationsInput | $Enums.Size
   sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  colorLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   openingStock?: Prisma.IntFieldUpdateOperationsInput | number
 }
@@ -384,6 +403,7 @@ export type ProductVariantCountOrderByAggregateInput = {
   color?: Prisma.SortOrder
   size?: Prisma.SortOrder
   sku?: Prisma.SortOrder
+  colorLabel?: Prisma.SortOrder
   stockQuantity?: Prisma.SortOrder
   openingStock?: Prisma.SortOrder
 }
@@ -399,6 +419,7 @@ export type ProductVariantMaxOrderByAggregateInput = {
   color?: Prisma.SortOrder
   size?: Prisma.SortOrder
   sku?: Prisma.SortOrder
+  colorLabel?: Prisma.SortOrder
   stockQuantity?: Prisma.SortOrder
   openingStock?: Prisma.SortOrder
 }
@@ -409,6 +430,7 @@ export type ProductVariantMinOrderByAggregateInput = {
   color?: Prisma.SortOrder
   size?: Prisma.SortOrder
   sku?: Prisma.SortOrder
+  colorLabel?: Prisma.SortOrder
   stockQuantity?: Prisma.SortOrder
   openingStock?: Prisma.SortOrder
 }
@@ -492,6 +514,7 @@ export type ProductVariantCreateWithoutProductInput = {
   color: $Enums.Color
   size: $Enums.Size
   sku?: string | null
+  colorLabel?: string | null
   stockQuantity?: number
   openingStock?: number
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutVariantInput
@@ -502,6 +525,7 @@ export type ProductVariantUncheckedCreateWithoutProductInput = {
   color: $Enums.Color
   size: $Enums.Size
   sku?: string | null
+  colorLabel?: string | null
   stockQuantity?: number
   openingStock?: number
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutVariantInput
@@ -542,6 +566,7 @@ export type ProductVariantScalarWhereInput = {
   color?: Prisma.EnumColorFilter<"ProductVariant"> | $Enums.Color
   size?: Prisma.EnumSizeFilter<"ProductVariant"> | $Enums.Size
   sku?: Prisma.StringNullableFilter<"ProductVariant"> | string | null
+  colorLabel?: Prisma.StringNullableFilter<"ProductVariant"> | string | null
   stockQuantity?: Prisma.IntFilter<"ProductVariant"> | number
   openingStock?: Prisma.IntFilter<"ProductVariant"> | number
 }
@@ -551,6 +576,7 @@ export type ProductVariantCreateWithoutOrderItemsInput = {
   color: $Enums.Color
   size: $Enums.Size
   sku?: string | null
+  colorLabel?: string | null
   stockQuantity?: number
   openingStock?: number
   product: Prisma.ProductCreateNestedOneWithoutVariantsInput
@@ -562,6 +588,7 @@ export type ProductVariantUncheckedCreateWithoutOrderItemsInput = {
   color: $Enums.Color
   size: $Enums.Size
   sku?: string | null
+  colorLabel?: string | null
   stockQuantity?: number
   openingStock?: number
 }
@@ -587,6 +614,7 @@ export type ProductVariantUpdateWithoutOrderItemsInput = {
   color?: Prisma.EnumColorFieldUpdateOperationsInput | $Enums.Color
   size?: Prisma.EnumSizeFieldUpdateOperationsInput | $Enums.Size
   sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  colorLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   openingStock?: Prisma.IntFieldUpdateOperationsInput | number
   product?: Prisma.ProductUpdateOneRequiredWithoutVariantsNestedInput
@@ -598,6 +626,7 @@ export type ProductVariantUncheckedUpdateWithoutOrderItemsInput = {
   color?: Prisma.EnumColorFieldUpdateOperationsInput | $Enums.Color
   size?: Prisma.EnumSizeFieldUpdateOperationsInput | $Enums.Size
   sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  colorLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   openingStock?: Prisma.IntFieldUpdateOperationsInput | number
 }
@@ -607,6 +636,7 @@ export type ProductVariantCreateManyProductInput = {
   color: $Enums.Color
   size: $Enums.Size
   sku?: string | null
+  colorLabel?: string | null
   stockQuantity?: number
   openingStock?: number
 }
@@ -616,6 +646,7 @@ export type ProductVariantUpdateWithoutProductInput = {
   color?: Prisma.EnumColorFieldUpdateOperationsInput | $Enums.Color
   size?: Prisma.EnumSizeFieldUpdateOperationsInput | $Enums.Size
   sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  colorLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   openingStock?: Prisma.IntFieldUpdateOperationsInput | number
   orderItems?: Prisma.OrderItemUpdateManyWithoutVariantNestedInput
@@ -626,6 +657,7 @@ export type ProductVariantUncheckedUpdateWithoutProductInput = {
   color?: Prisma.EnumColorFieldUpdateOperationsInput | $Enums.Color
   size?: Prisma.EnumSizeFieldUpdateOperationsInput | $Enums.Size
   sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  colorLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   openingStock?: Prisma.IntFieldUpdateOperationsInput | number
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutVariantNestedInput
@@ -636,6 +668,7 @@ export type ProductVariantUncheckedUpdateManyWithoutProductInput = {
   color?: Prisma.EnumColorFieldUpdateOperationsInput | $Enums.Color
   size?: Prisma.EnumSizeFieldUpdateOperationsInput | $Enums.Size
   sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  colorLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   openingStock?: Prisma.IntFieldUpdateOperationsInput | number
 }
@@ -677,6 +710,7 @@ export type ProductVariantSelect<ExtArgs extends runtime.Types.Extensions.Intern
   color?: boolean
   size?: boolean
   sku?: boolean
+  colorLabel?: boolean
   stockQuantity?: boolean
   openingStock?: boolean
   orderItems?: boolean | Prisma.ProductVariant$orderItemsArgs<ExtArgs>
@@ -690,6 +724,7 @@ export type ProductVariantSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   color?: boolean
   size?: boolean
   sku?: boolean
+  colorLabel?: boolean
   stockQuantity?: boolean
   openingStock?: boolean
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
@@ -701,6 +736,7 @@ export type ProductVariantSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   color?: boolean
   size?: boolean
   sku?: boolean
+  colorLabel?: boolean
   stockQuantity?: boolean
   openingStock?: boolean
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
@@ -712,11 +748,12 @@ export type ProductVariantSelectScalar = {
   color?: boolean
   size?: boolean
   sku?: boolean
+  colorLabel?: boolean
   stockQuantity?: boolean
   openingStock?: boolean
 }
 
-export type ProductVariantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "productId" | "color" | "size" | "sku" | "stockQuantity" | "openingStock", ExtArgs["result"]["productVariant"]>
+export type ProductVariantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "productId" | "color" | "size" | "sku" | "colorLabel" | "stockQuantity" | "openingStock", ExtArgs["result"]["productVariant"]>
 export type ProductVariantInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   orderItems?: boolean | Prisma.ProductVariant$orderItemsArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
@@ -741,6 +778,7 @@ export type $ProductVariantPayload<ExtArgs extends runtime.Types.Extensions.Inte
     color: $Enums.Color
     size: $Enums.Size
     sku: string | null
+    colorLabel: string | null
     stockQuantity: number
     openingStock: number
   }, ExtArgs["result"]["productVariant"]>
@@ -1173,6 +1211,7 @@ export interface ProductVariantFieldRefs {
   readonly color: Prisma.FieldRef<"ProductVariant", 'Color'>
   readonly size: Prisma.FieldRef<"ProductVariant", 'Size'>
   readonly sku: Prisma.FieldRef<"ProductVariant", 'String'>
+  readonly colorLabel: Prisma.FieldRef<"ProductVariant", 'String'>
   readonly stockQuantity: Prisma.FieldRef<"ProductVariant", 'Int'>
   readonly openingStock: Prisma.FieldRef<"ProductVariant", 'Int'>
 }

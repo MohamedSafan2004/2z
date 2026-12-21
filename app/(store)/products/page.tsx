@@ -2,6 +2,8 @@ import Link from "next/link"
 import type { Metadata } from "next"
 import { db } from "@/lib/db"
 import ActiveOfferBanner from "@/components/ActiveOfferBanner"
+import { getCoverImage } from "@/lib/product-images"
+import { getSaleInfo } from "@/lib/sale"
 
 export const metadata: Metadata = {
   title: "Shop All",
@@ -24,6 +26,15 @@ const colorImages: Record<string, string> = {
   BEIGE: "https://res.cloudinary.com/ghetnovd/image/upload/2z-store/tee-beige.jpg",
 }
 
+// ألوان دواير الألوان على الكارت (للمنتج اللي ليه أكتر من لون) — نفس شكل الهوم
+const SWATCH_HEX: Record<string, string> = {
+  BLACK: "#1a1a1a",
+  WHITE: "#f0ede6",
+  GREY: "#8a8a85",
+  BEIGE: "#d8c8a8",
+  OLIVE: "#55583a",
+}
+
 // بيتخزن لمدة 300 ثانية بدل force-dynamic — نفس السبب اللي في Home page. وبيتحدث فورًا لما الستوك أو المنتج يتغيّر (lib/revalidate.ts). الصفحة دي من
 // الأكتر زيارة في الموقع (كل من بيفتح Products) وكانت بتعمل findMany كامل
 // في *كل* زيارة بدون أي كاشينج.
@@ -39,20 +50,29 @@ async function getProducts() {
     include: {
       category: { select: { id: true, name: true, slug: true } },
       variants: {
-        select: { id: true, color: true, size: true, stockQuantity: true },
+        select: { id: true, color: true, colorLabel: true, size: true, stockQuantity: true },
+      },
+      images: {
+        select: { color: true, url: true },
+        orderBy: { position: "asc" },
       },
     },
     orderBy: { createdAt: "desc" },
     take: 21,
   })
 
-  return products
-    .filter((p) => p.category?.slug !== "sweatpants")
-    .map((p) => ({
-      ...p,
-      price: Number(p.price),
-      originalPrice: p.originalPrice ? Number(p.originalPrice) : null,
-    }))
+  const mapped = products.map((p) => ({
+    ...p,
+    price: Number(p.price),
+    originalPrice: p.originalPrice ? Number(p.originalPrice) : null,
+  }))
+
+  // كولكشن الشتا (سويتشيرت / سويت بانتس) الأول، وبعده الصيفي — الترتيب جوه كل مجموعة زي ما هو (الأحدث الأول)
+  const isWinter = (slug?: string) => slug === "sweatshirts" || slug === "sweatpants"
+  return [
+    ...mapped.filter((p) => isWinter(p.category?.slug)),
+    ...mapped.filter((p) => !isWinter(p.category?.slug)),
+  ]
 }
 
 export default async function ProductsPage() {
@@ -91,10 +111,30 @@ export default async function ProductsPage() {
         }
         .p-card.soldout .p-img { filter: grayscale(60%); }
 
+        /* ── Sale badge (نسبة الخصم) على كارت المنتج المخفض ── */
+        .card-sale-badge {
+          position: absolute;
+          top: 10px;
+          left: 10px;
+          z-index: 2;
+          font-family: 'Space Mono', monospace;
+          font-size: 10px;
+          font-weight: 700;
+          letter-spacing: 0.06em;
+          color: #080808;
+          background: #c8f04f;
+          padding: 5px 8px;
+        }
+        .p-price s { color: rgba(240,237,230,0.45); margin-right: 8px; }
+
         .p-name  { font-size: 15px; }
         .p-cat   { font-size: 7px; white-space: nowrap; }
         .p-price { font-size: 13px; white-space: nowrap; }
         .p-meta-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .p-tags { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+        .p-swatches { display: inline-flex; align-items: center; gap: 7px; }
+        .p-swatch { width: 14px; height: 14px; border-radius: 50%; display: inline-block; flex-shrink: 0; border: 1px solid rgba(240,237,230,0.5); }
+        @media (min-width: 640px) { .p-swatch { width: 18px; height: 18px; } }
 
         @media (min-width: 480px) {
           .p-name  { font-size: 17px; }
@@ -232,6 +272,11 @@ export default async function ProductsPage() {
           {products.map((p, i) => {
             const color = p.variants?.[0]?.color || "BLACK"
             const isSoldOut = p.variants?.length > 0 && p.variants.every((v) => v.stockQuantity === 0)
+            const sale = getSaleInfo(p)
+            const colorList = Array.from(new Set(p.variants.map((v) => v.color))).map((c) => ({
+              color: c,
+              label: p.variants.find((v) => v.color === c)?.colorLabel?.trim() || c.charAt(0) + c.slice(1).toLowerCase(),
+            }))
             return (
             <Link
               href={`/products/${p.id}`}
@@ -242,9 +287,10 @@ export default async function ProductsPage() {
               {/* الصورة نفسها بس — مفيش أي نص أو overlay فوقها، النضافة دي هي
                   اللي بتخلي الكارت يحس متجر حقيقي مش UI مزحوم */}
               <div style={{ aspectRatio: "3/4", overflow: "hidden", background: "#111", position: "relative" }}>
+                {sale && <span className="card-sale-badge">-{sale.percentOff}%</span>}
                 {isSoldOut && <span className="card-soldout-badge">Sold Out</span>}
                 <img
-                  src={optimizeCloudinaryUrl(colorImages[color] || colorImages.BLACK, 600)}
+                  src={optimizeCloudinaryUrl(getCoverImage(p.images, color) ?? (colorImages[color] || colorImages.BLACK), 600)}
                   alt={p.name}
                   loading="lazy"
                   className="p-img"
@@ -268,13 +314,30 @@ export default async function ProductsPage() {
                   {p.name}
                 </p>
                 <div className="p-meta-row">
-                  <span className="p-cat" style={{
-                    letterSpacing: "0.2em",
-                    textTransform: "uppercase", color: "rgba(240,237,230,0.4)",
-                  }}>
-                    T-Shirts
+                  <span className="p-tags">
+                    <span className="p-cat" style={{
+                      letterSpacing: "0.2em",
+                      textTransform: "uppercase", color: "rgba(240,237,230,0.4)",
+                    }}>
+                      {p.category?.name ?? "T-Shirts"}
+                    </span>
+                    {colorList.length > 1 && (
+                      <span className="p-swatches">
+                        {colorList.map((c) => (
+                          <span
+                            key={c.color}
+                            className="p-swatch"
+                            role="img"
+                            title={c.label}
+                            aria-label={c.label}
+                            style={{ background: SWATCH_HEX[c.color] ?? "#555" }}
+                          />
+                        ))}
+                      </span>
+                    )}
                   </span>
                   <span className="p-price" style={{ color: "#f0ede6" }}>
+                    {sale && <s>{sale.originalPrice} EGP</s>}
                     {p.price} EGP
                   </span>
                 </div>

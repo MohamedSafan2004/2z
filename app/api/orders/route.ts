@@ -247,7 +247,7 @@ export async function POST(req: NextRequest) {
           quantity: item.quantity,
           productNameSnapshot: variant.product.name,
           priceSnapshot: variant.product.price,
-          colorSnapshot: variant.color,
+          colorSnapshot: variant.colorLabel || variant.color,
           sizeSnapshot: variant.size,
           isGift: false,
         }

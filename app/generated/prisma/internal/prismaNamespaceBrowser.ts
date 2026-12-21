@@ -55,6 +55,7 @@ export const ModelName = {
   Category: 'Category',
   Product: 'Product',
   ProductVariant: 'ProductVariant',
+  ProductImage: 'ProductImage',
   Order: 'Order',
   OrderItem: 'OrderItem',
   InvoiceCounter: 'InvoiceCounter',
@@ -120,6 +121,7 @@ export const ProductScalarFieldEnum = {
   price: 'price',
   originalPrice: 'originalPrice',
   isActive: 'isActive',
+  colorGroup: 'colorGroup',
   createdAt: 'createdAt'
 } as const
 
@@ -132,11 +134,23 @@ export const ProductVariantScalarFieldEnum = {
   color: 'color',
   size: 'size',
   sku: 'sku',
+  colorLabel: 'colorLabel',
   stockQuantity: 'stockQuantity',
   openingStock: 'openingStock'
 } as const
 
 export type ProductVariantScalarFieldEnum = (typeof ProductVariantScalarFieldEnum)[keyof typeof ProductVariantScalarFieldEnum]
+
+
+export const ProductImageScalarFieldEnum = {
+  id: 'id',
+  productId: 'productId',
+  color: 'color',
+  url: 'url',
+  position: 'position'
+} as const
+
+export type ProductImageScalarFieldEnum = (typeof ProductImageScalarFieldEnum)[keyof typeof ProductImageScalarFieldEnum]
 
 
 export const OrderScalarFieldEnum = {

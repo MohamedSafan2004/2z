@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useEffect, useRef } from "react"
 import { useCart } from "@/lib/store/cart"
+import { useCartPriceSync } from "@/lib/useCartPriceSync"
 import { useAuth } from "@/lib/store/auth"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
@@ -35,7 +36,9 @@ const paymentMethods = [
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export default function CheckoutPage() {
-  const { items, gifts, total, clearCart } = useCart()
+  const { items, gifts, total, clearCart, savings } = useCart()
+  // مزامنة أسعار الكارت مع الداتابيز — الإجمالي اللي العميل شايفه = اللي السيرفر هيحسبه في /api/orders
+  useCartPriceSync()
   const { user, token } = useAuth()
   const router = useRouter()
 
@@ -94,14 +97,14 @@ export default function CheckoutPage() {
   const [promoShake, setPromoShake] = useState(false)
   useEffect(() => {
     if (promoApplied) {
-      setPromoJustApplied(true)
+      queueMicrotask(() => setPromoJustApplied(true))
       const t = setTimeout(() => setPromoJustApplied(false), 700)
       return () => clearTimeout(t)
     }
   }, [promoApplied])
   useEffect(() => {
     if (promoError) {
-      setPromoShake(true)
+      queueMicrotask(() => setPromoShake(true))
       const t = setTimeout(() => setPromoShake(false), 500)
       return () => clearTimeout(t)
     }
@@ -116,6 +119,8 @@ export default function CheckoutPage() {
   const validGifts = useMemo(() => gifts.filter((g) => g && g.variantId).slice(0, expectedGiftQty), [gifts, expectedGiftQty])
 
   const subtotal      = total()
+  // إجمالي التوفير من خصم المنتجات (للعرض بس) — subtotal هو المبلغ المخفض بالفعل ومش بيتطرح منه حاجة تانية
+  const saved         = savings()
   // قيمة الهدية للعرض بس (كام العميل وفر) — مش بتتطرح من subtotal لأنها أصلاً مش داخلة فيه
   const giftDisplayValue = validGifts.reduce((sum, g) => {
     const referenceItem = items.find((i) => i.color === g.color && i.size === g.size) || items[0]
@@ -477,6 +482,7 @@ export default function CheckoutPage() {
             gifts={validGifts}
             giftDisplayValue={giftDisplayValue}
             subtotal={subtotal}
+            savings={saved}
             tierDiscountAmount={tierDiscountAmount}
             tierDiscountPercent={tierPercent}
             promoDiscountAmount={promoDiscountAmount}
@@ -623,9 +629,14 @@ export default function CheckoutPage() {
                 <div key={item.variantId} style={{ display: "flex", justifyContent: "space-between", marginBottom: "14px", gap: "12px" }}>
                   <div>
                     <p style={{ fontSize: "14px", fontFamily: "Cormorant Garamond, serif", color: "#f0ede6" }}>{item.productName}</p>
-                    <p style={{ fontSize: "9px", color: "rgba(240,237,230,0.45)", marginTop: "3px", letterSpacing: "0.06em", textTransform: "uppercase" }}>{item.color} / {item.size} × {item.quantity}</p>
+                    <p style={{ fontSize: "9px", color: "rgba(240,237,230,0.45)", marginTop: "3px", letterSpacing: "0.06em", textTransform: "uppercase" }}>{item.colorLabel || item.color} / {item.size} × {item.quantity}</p>
                   </div>
-                  <p style={{ fontSize: "11px", color: "rgba(240,237,230,0.8)", whiteSpace: "nowrap" }}>{item.price * item.quantity} EGP</p>
+                  <div style={{ textAlign: "right", whiteSpace: "nowrap" }}>
+                    {item.originalPrice && item.originalPrice > item.price && (
+                      <p style={{ fontSize: "9px", color: "rgba(240,237,230,0.4)", margin: "0 0 2px", textDecoration: "line-through" }}>{item.originalPrice * item.quantity} EGP</p>
+                    )}
+                    <p style={{ fontSize: "11px", color: "rgba(240,237,230,0.8)", margin: 0 }}>{item.price * item.quantity} EGP</p>
+                  </div>
                 </div>
               ))}
 
@@ -712,6 +723,13 @@ export default function CheckoutPage() {
                   <span style={{ fontSize: "9px", letterSpacing: "0.14em", textTransform: "uppercase", color: "rgba(240,237,230,0.45)" }}>Subtotal</span>
                   <span style={{ fontSize: "11px", color: "rgba(240,237,230,0.7)" }}>{subtotal} EGP</span>
                 </div>
+
+                {saved > 0 && (
+                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "9px" }}>
+                    <span style={{ fontSize: "9px", letterSpacing: "0.14em", textTransform: "uppercase", color: "#c8f04f" }}>You&apos;re saving</span>
+                    <span style={{ fontSize: "11px", color: "#c8f04f" }}>{saved} EGP</span>
+                  </div>
+                )}
 
                 {validGifts.length > 0 && (
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "9px" }}>

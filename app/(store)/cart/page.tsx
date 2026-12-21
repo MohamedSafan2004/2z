@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useCart } from "@/lib/store/cart"
+import { useCartPriceSync } from "@/lib/useCartPriceSync"
 import { getEligibleGiftTier, areGiftsComplete } from "@/lib/giftTiers"
 
 const ACCENT = "#c8f04f"
@@ -44,8 +45,10 @@ function resolveImage(color: string, provided?: string): string {
 }
 
 export default function CartPage() {
-  const { items, gifts, removeItem, updateQuantity, setGift, clearGifts, total } = useCart()
+  const { items, gifts, removeItem, updateQuantity, setGift, clearGifts, total, savings } = useCart()
   const router = useRouter()
+  // مزامنة أسعار الكارت مع الداتابيز — الإجمالي المعروض لازم يطابق اللي السيرفر هيحسبه
+  useCartPriceSync()
 
   // ─── Stale gift cleanup ─────────────────────────────────────────────────
   // نفس الحماية اللي في صفحة المنتج — لو الكمية اتغيرت هنا (زيادة/نقصان/حذف)
@@ -75,12 +78,14 @@ export default function CartPage() {
 
   useEffect(() => {
     if (!eligibleTier) return
-    setLoadingGiftVariants(true)
-    fetch("/api/products/gift-variants")
-      .then((res) => res.json())
-      .then((data) => setAvailableGiftVariants(data.variants || []))
-      .catch(() => setAvailableGiftVariants([]))
-      .finally(() => setLoadingGiftVariants(false))
+    queueMicrotask(() => {
+      setLoadingGiftVariants(true)
+      fetch("/api/products/gift-variants")
+        .then((res) => res.json())
+        .then((data) => setAvailableGiftVariants(data.variants || []))
+        .catch(() => setAvailableGiftVariants([]))
+        .finally(() => setLoadingGiftVariants(false))
+    })
   }, [eligibleTier])
 
   const getRemainingStock = (variantId: string, excludeSlotIdx: number) => {
@@ -95,6 +100,7 @@ export default function CartPage() {
   }
 
   const subtotal = total()
+  const saved = savings()
   const giftDisplayValue = validGifts.reduce((sum, g) => {
     const referenceItem = items.find((i) => i.color === g.color && i.size === g.size) || items[0]
     return sum + (referenceItem?.price || 0)
@@ -182,7 +188,7 @@ export default function CartPage() {
                       {item.productName}
                     </p>
                     <p style={{ fontSize: "9px", letterSpacing: "0.15em", textTransform: "uppercase", color: "rgba(240,237,230,0.4)", margin: 0 }}>
-                      {item.color} / {item.size}
+                      {item.colorLabel || item.color} / {item.size}
                     </p>
                   </div>
 
@@ -193,7 +199,12 @@ export default function CartPage() {
                       <button className="qty-btn" onClick={() => updateQuantity(item.variantId, item.quantity + 1)}>+</button>
                     </div>
                     <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-                      <span style={{ fontSize: "12px", color: "#f0ede6", whiteSpace: "nowrap" }}>{item.price * item.quantity} EGP</span>
+                      <span style={{ display: "flex", alignItems: "baseline", gap: "8px", whiteSpace: "nowrap" }}>
+                        {item.originalPrice && item.originalPrice > item.price && (
+                          <s style={{ fontSize: "10px", color: "rgba(240,237,230,0.45)" }}>{item.originalPrice * item.quantity} EGP</s>
+                        )}
+                        <span style={{ fontSize: "12px", color: "#f0ede6" }}>{item.price * item.quantity} EGP</span>
+                      </span>
                       <button className="remove-btn" onClick={() => removeItem(item.variantId)}>Remove</button>
                     </div>
                   </div>
@@ -260,8 +271,18 @@ export default function CartPage() {
 
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
               <span style={{ fontSize: "9px", letterSpacing: "0.15em", textTransform: "uppercase", color: "rgba(240,237,230,0.4)" }}>Subtotal</span>
-              <span style={{ fontSize: "11px", color: "rgba(240,237,230,0.5)" }}>{subtotal} EGP</span>
+              <span style={{ fontSize: "11px", color: "rgba(240,237,230,0.5)" }}>
+                {saved > 0 && <s style={{ color: "rgba(240,237,230,0.35)", marginRight: "8px" }}>{subtotal + saved} EGP</s>}
+                {subtotal} EGP
+              </span>
             </div>
+
+            {saved > 0 && (
+              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
+                <span style={{ fontSize: "9px", letterSpacing: "0.15em", textTransform: "uppercase", color: ACCENT }}>You save</span>
+                <span style={{ fontSize: "11px", color: ACCENT }}>{saved} EGP</span>
+              </div>
+            )}
 
             {validGifts.length > 0 && (
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>

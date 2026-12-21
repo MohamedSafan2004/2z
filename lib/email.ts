@@ -1,8 +1,46 @@
-import { Resend } from "resend"
+import { Resend } from "resend";
 
-const resend = new Resend(process.env.RESEND_API_KEY)
+const resend = new Resend(process.env.RESEND_API_KEY);
 
-const font = `-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`
+const FROM = "2Z Store <orders@2zstore.com>";
+
+const font = `-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
+
+// ─── Core sender (Resend returns { data, error } — it does NOT throw) ────────
+
+async function sendEmail({
+  to,
+  subject,
+  html,
+}: {
+  to: string;
+  subject: string;
+  html: string;
+}): Promise<boolean> {
+  try {
+    const { data, error } = await resend.emails.send({
+      from: FROM,
+      to,
+      subject,
+      html,
+    });
+
+    if (error) {
+      console.error(
+        `[email] Resend rejected | to: ${to} | subject: ${subject} | ${error.name}: ${error.message}`,
+      );
+      return false;
+    }
+
+    console.log(
+      `[email] sent | id: ${data?.id} | to: ${to} | subject: ${subject}`,
+    );
+    return true;
+  } catch (err) {
+    console.error(`[email] send threw | to: ${to} | subject: ${subject}`, err);
+    return false;
+  }
+}
 
 function base(content: string): string {
   return `
@@ -41,7 +79,7 @@ function base(content: string): string {
   </table>
 </body>
 </html>
-`
+`;
 }
 
 function card(content: string): string {
@@ -49,11 +87,11 @@ function card(content: string): string {
     <div class="card" style="background:#f7f7f7;border:1px solid #e5e5e5;border-radius:6px;padding:20px;margin-bottom:20px">
       ${content}
     </div>
-  `
+  `;
 }
 
 function label(text: string): string {
-  return `<p class="muted" style="font-size:11px;letter-spacing:0.15em;text-transform:uppercase;color:#888888;margin:0 0 6px">${text}</p>`
+  return `<p class="muted" style="font-size:11px;letter-spacing:0.15em;text-transform:uppercase;color:#888888;margin:0 0 6px">${text}</p>`;
 }
 
 // ─── Order Confirmation ───────────────────────────────────────────────────────
@@ -68,18 +106,26 @@ export async function sendOrderConfirmation({
   promoCode,
   discountAmount,
 }: {
-  to: string
-  orderNumber: string
-  invoiceNumber?: string
-  items: { name: string; color: string; size: string; quantity: number; price: number }[]
-  total: number
-  address: string
-  promoCode?: string
-  discountAmount?: number
+  to: string;
+  orderNumber: string;
+  invoiceNumber?: string;
+  items: {
+    name: string;
+    color: string;
+    size: string;
+    quantity: number;
+    price: number;
+  }[];
+  total: number;
+  address: string;
+  promoCode?: string;
+  discountAmount?: number;
 }) {
-  const originalTotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0)
+  const originalTotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
 
-  const itemsRows = items.map((item) => `
+  const itemsRows = items
+    .map(
+      (item) => `
     <tr>
       <td style="padding:10px 0;border-bottom:1px solid #e5e5e5;font-size:14px" class="divider">
         ${item.name} — ${item.color} / ${item.size} × ${item.quantity}
@@ -88,21 +134,29 @@ export async function sendOrderConfirmation({
         ${(item.price * item.quantity).toLocaleString()} EGP
       </td>
     </tr>
-  `).join("")
+  `,
+    )
+    .join("");
 
-  const promoRow = promoCode && discountAmount ? `
+  const promoRow =
+    promoCode && discountAmount
+      ? `
     <tr>
       <td style="padding:10px 0;font-size:13px;color:#888888" class="muted">Promo: ${promoCode}</td>
       <td style="padding:10px 0;font-size:13px;color:#888888;text-align:right" class="muted">− ${discountAmount.toLocaleString()} EGP</td>
     </tr>
-  ` : ""
+  `
+      : "";
 
-  const originalRow = promoCode && discountAmount ? `
+  const originalRow =
+    promoCode && discountAmount
+      ? `
     <tr>
       <td style="padding:4px 0;font-size:12px;color:#888888" class="muted">Subtotal</td>
       <td style="padding:4px 0;font-size:12px;color:#888888;text-align:right" class="muted">${originalTotal.toLocaleString()} EGP</td>
     </tr>
-  ` : ""
+  `
+      : "";
 
   const content = `
     <h1 style="font-size:22px;font-weight:600;margin:0 0 8px">Order Confirmed</h1>
@@ -117,12 +171,16 @@ export async function sendOrderConfirmation({
             ${label("Order Number")}
             <p style="font-size:16px;font-weight:600;margin:0;letter-spacing:0.05em">#${orderNumber.slice(0, 8).toUpperCase()}</p>
           </td>
-          ${invoiceNumber ? `
+          ${
+            invoiceNumber
+              ? `
           <td style="text-align:right">
             ${label("Invoice")}
             <p style="font-size:16px;font-weight:600;margin:0;letter-spacing:0.05em">${invoiceNumber}</p>
           </td>
-          ` : ""}
+          `
+              : ""
+          }
         </tr>
       </table>
     `)}
@@ -141,19 +199,24 @@ export async function sendOrderConfirmation({
       ${label("Delivery Address")}
       <p style="font-size:14px;margin:0">${address}</p>
     `)}
-  `
+  `;
 
-  await resend.emails.send({
-    from: "2Z Store <orders@2zstore.com>",
+  return sendEmail({
     to,
     subject: `Order Confirmed — ${invoiceNumber || "#" + orderNumber.slice(0, 8).toUpperCase()}`,
     html: base(content),
-  })
+  });
 }
 
 // ─── Verification Email ───────────────────────────────────────────────────────
 
-export async function sendVerificationEmail({ to, code }: { to: string; code: string }) {
+export async function sendVerificationEmail({
+  to,
+  code,
+}: {
+  to: string;
+  code: string;
+}) {
   const content = `
     <h1 style="font-size:22px;font-weight:600;margin:0 0 8px">Verify Your Email</h1>
     <p class="muted" style="font-size:14px;color:#888888;margin:0 0 28px">
@@ -166,18 +229,23 @@ export async function sendVerificationEmail({ to, code }: { to: string; code: st
       This code expires in 10 minutes.<br/>
       If you didn't request this, you can safely ignore this email.
     </p>
-  `
-  await resend.emails.send({
-    from: "2Z Store <orders@2zstore.com>",
+  `;
+  return sendEmail({
     to,
     subject: "Verify your email — 2Z",
     html: base(content),
-  })
+  });
 }
 
 // ─── Password Reset ───────────────────────────────────────────────────────────
 
-export async function sendPasswordResetEmail({ to, code }: { to: string; code: string }) {
+export async function sendPasswordResetEmail({
+  to,
+  code,
+}: {
+  to: string;
+  code: string;
+}) {
   const content = `
     <h1 style="font-size:22px;font-weight:600;margin:0 0 8px">Reset Your Password</h1>
     <p class="muted" style="font-size:14px;color:#888888;margin:0 0 28px">
@@ -190,13 +258,12 @@ export async function sendPasswordResetEmail({ to, code }: { to: string; code: s
       This code expires in 10 minutes.<br/>
       If you didn't request a password reset, ignore this email.
     </p>
-  `
-  await resend.emails.send({
-    from: "2Z Store <orders@2zstore.com>",
+  `;
+  return sendEmail({
     to,
     subject: "Reset your password — 2Z",
     html: base(content),
-  })
+  });
 }
 
 // ─── Abandoned Cart Reminder (InstaPay متروك بدون دفع) ───────────────────────
@@ -208,19 +275,23 @@ export async function sendAbandonedCartReminder({
   total,
   paymentUrl,
 }: {
-  to: string
-  invoiceNumber: string
-  items: { name: string; color: string; size: string; quantity: number }[]
-  total: number
-  paymentUrl: string
+  to: string;
+  invoiceNumber: string;
+  items: { name: string; color: string; size: string; quantity: number }[];
+  total: number;
+  paymentUrl: string;
 }) {
-  const itemsRows = items.map((item) => `
+  const itemsRows = items
+    .map(
+      (item) => `
     <tr>
       <td style="padding:10px 0;border-bottom:1px solid #e5e5e5;font-size:14px" class="divider">
         ${item.name} — ${item.color} / ${item.size} × ${item.quantity}
       </td>
     </tr>
-  `).join("")
+  `,
+    )
+    .join("");
 
   const content = `
     <h1 style="font-size:22px;font-weight:600;margin:0 0 8px">Your Order Is Waiting</h1>
@@ -249,14 +320,13 @@ export async function sendAbandonedCartReminder({
     <p class="muted" style="font-size:12px;color:#888888;margin:24px 0 0;text-align:center">
       Your items are reserved, but stock isn't guaranteed forever.
     </p>
-  `
+  `;
 
-  await resend.emails.send({
-    from: "2Z Store <orders@2zstore.com>",
+  return sendEmail({
     to,
     subject: `Complete your order ${invoiceNumber} — 2Z`,
     html: base(content),
-  })
+  });
 }
 
 // ─── Admin Notification ───────────────────────────────────────────────────────
@@ -273,18 +343,26 @@ export async function sendAdminNotification({
   promoCode,
   discountAmount,
 }: {
-  orderNumber: string
-  invoiceNumber?: string
-  customerName: string
-  customerEmail: string
-  customerPhone: string
-  address: string
-  items: { name: string; color: string; size: string; quantity: number; price: number }[]
-  total: number
-  promoCode?: string
-  discountAmount?: number
+  orderNumber: string;
+  invoiceNumber?: string;
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string;
+  address: string;
+  items: {
+    name: string;
+    color: string;
+    size: string;
+    quantity: number;
+    price: number;
+  }[];
+  total: number;
+  promoCode?: string;
+  discountAmount?: number;
 }) {
-  const itemsRows = items.map((item) => `
+  const itemsRows = items
+    .map(
+      (item) => `
     <tr>
       <td style="padding:10px 0;border-bottom:1px solid #e5e5e5;font-size:14px" class="divider">
         ${item.name} — ${item.color} / ${item.size} × ${item.quantity}
@@ -293,14 +371,19 @@ export async function sendAdminNotification({
         ${(item.price * item.quantity).toLocaleString()} EGP
       </td>
     </tr>
-  `).join("")
+  `,
+    )
+    .join("");
 
-  const promoRow = promoCode && discountAmount ? `
+  const promoRow =
+    promoCode && discountAmount
+      ? `
     <tr>
       <td style="padding:6px 0;font-size:13px;color:#888888" class="muted">Promo: ${promoCode}</td>
       <td style="padding:6px 0;font-size:13px;color:#888888;text-align:right" class="muted">− ${discountAmount.toLocaleString()} EGP</td>
     </tr>
-  ` : ""
+  `
+      : "";
 
   const content = `
     <h1 style="font-size:22px;font-weight:600;margin:0 0 4px">New Order</h1>
@@ -313,12 +396,16 @@ export async function sendAdminNotification({
             ${label("Order Number")}
             <p style="font-size:16px;font-weight:600;margin:0">#${orderNumber.slice(0, 8).toUpperCase()}</p>
           </td>
-          ${invoiceNumber ? `
+          ${
+            invoiceNumber
+              ? `
           <td style="text-align:right">
             ${label("Invoice")}
             <p style="font-size:16px;font-weight:600;margin:0">${invoiceNumber}</p>
           </td>
-          ` : ""}
+          `
+              : ""
+          }
         </tr>
       </table>
     `)}
@@ -339,12 +426,11 @@ export async function sendAdminNotification({
         <td style="padding:14px 0 0;font-size:18px;font-weight:700;text-align:right">${total.toLocaleString()} EGP</td>
       </tr>
     </table>
-  `
+  `;
 
-  await resend.emails.send({
-    from: "2Z Store <orders@2zstore.com>",
+  return sendEmail({
     to: "2z.eg2004@gmail.com",
     subject: `🛍️ New Order — ${invoiceNumber || "#" + orderNumber.slice(0, 8).toUpperCase()}`,
     html: base(content),
-  })
+  });
 }

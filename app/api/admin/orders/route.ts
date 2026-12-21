@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { requireAdmin } from "@/lib/middleware"
+import { parseSeason, seasonWhere } from "@/lib/season"
 import type { OrderStatus } from "@/app/generated/prisma/client"
 
 const VALID_STATUSES = ["PENDING_PAYMENT", "PENDING", "CONFIRMED", "PAID", "SHIPPED", "DELIVERED", "CANCELLED"]
@@ -33,6 +34,7 @@ export async function GET(req: NextRequest) {
       : DEFAULT_LIMIT
 
     const where = {
+      ...seasonWhere(parseSeason(searchParams.get("season"))),
       ...(status && { status: status as OrderStatus }),
       ...(search && {
         OR: [

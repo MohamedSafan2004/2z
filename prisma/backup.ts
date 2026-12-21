@@ -6,7 +6,21 @@ const { Pool } = pkg
 
 dotenv.config()
 
-const TABLES = ["User", "Category", "Product", "ProductVariant", "Order", "OrderItem"]
+const TABLES = [
+  "User",
+  "Category",
+  "Product",
+  "ProductVariant",
+  "ProductImage",
+  "Order",
+  "OrderItem",
+  "InvoiceCounter",
+  "PromoCode",
+  "PromoCodeUsage",
+  "Promotion",
+  "EmailLead",
+  "AbandonedCheckout",
+]
 
 async function backup() {
   const connectionString = process.env.DIRECT_URL || process.env.DIRECT_DATABASE_URL

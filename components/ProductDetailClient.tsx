@@ -8,6 +8,8 @@ import { trackViewContent, trackAddToCart } from "@/lib/meta-pixel"
 import ActiveOfferBanner from "@/components/ActiveOfferBanner"
 import SizeRecommendationModal from "@/components/Sizerecommendationmodal"
 import { GIFT_TIERS as TIERS, getEligibleGiftTier as getEligibleTier, getNextGiftTier as getNextTier, areGiftsComplete } from "@/lib/giftTiers"
+import { getCoverImage } from "@/lib/product-images"
+import { getSaleInfo } from "@/lib/sale"
 
 
 const colorImages: Record<string, string[]> = {
@@ -47,11 +49,16 @@ function optimizeCloudinaryUrl(url: string, width: number): string {
   return url.replace("/upload/", `/upload/f_auto,q_auto,w_${width}/`)
 }
 
-const sizes = ["M", "L", "XL", "XXL"] // XXL مضاف UI بس دلوقتي — مفيش variant ليه في الداتابيز فبيظهر Sold Out دايمًا تلقائيًا لحد ما يضيفوه في الداتابيز
+// مقاسات التيشيرتات القديمة — XXL مضاف UI بس، مفيش variant ليه في الداتابيز فبيظهر Sold Out دايمًا تلقائيًا لحد ما يضيفوه في الداتابيز
+const TEE_SIZES = ["M", "L", "XL", "XXL"]
+// ترتيب عرض المقاسات لباقي المنتجات (الشتا) — بتظهر المقاسات اللي لها variants فعلاً بس
+const SIZE_ORDER = ["S", "M", "L", "XL", "XXL"]
 const giftSizes = ["M", "L", "XL", "XXL"] // مقاسات الهدية المجانية — XXL مضاف UI بس زي sizes الأساسية، مفيش له variant حقيقي فبيظهر Out of Stock دايمًا لحد ما يتضاف في الداتابيز
 const colorsList = ["BLACK", "WHITE", "GREY", "BEIGE"]
 const LOW_STOCK_THRESHOLD = 3
 const ACCENT = "#c8f04f"
+// Size Recommendation معطل حاليًا على منتجات الشتا (سويتشيرت / سويت بانتس) — مفعّل للتيشيرتات بس. غيّرها لـ true عشان الزرار يرجع للشتا
+const SIZE_RECOMMENDATION_ENABLED_FOR_WINTER = false
 
 // عتبة العرض — TIERS جايين دلوقتي من lib/giftTiers.ts (مصدر مشترك مع صفحة
 // الكارت) بدل ما يتعرفوا هنا بس — عشان الباج القديم (الكارت شايلة صيغة
@@ -62,6 +69,7 @@ interface Variant {
   id: string
   size: string
   color: string
+  colorLabel?: string | null
   stockQuantity: number
 }
 
@@ -69,19 +77,23 @@ interface Product {
   id: string
   name: string
   description: string | null
+  colorGroup?: string | null
   price: number
   originalPrice: number | null
   category?: { name: string } | null
   variants: Variant[]
+  images?: { color: string | null; url: string }[]
 }
 
 interface SuggestedProduct {
   id: string
   name: string
+  colorGroup?: string | null
   price: number
   originalPrice: number | null
   category?: { name: string; slug: string } | null
   variants: { id: string; color: string; size: string; stockQuantity: number }[]
+  images?: { color: string | null; url: string }[]
 }
 
 interface AvailableGiftVariant {
@@ -100,9 +112,22 @@ export default function ProductDetailClient({
   suggestedProducts?: SuggestedProduct[]
 }) {
   const variants = product.variants
+  // بيانات الخصم المعروضة (سعر مشطوب + نسبة + توفير) — للعرض بس، الاحتساب الحقيقي دايمًا على product.price
+  const sale = getSaleInfo(product)
+  // التيشيرتات (colorGroup "oversize-tee") بتفضل على القايمة القديمة بـ XXL. باقي المنتجات بتظهر مقاساتها الفعلية من الـ variants
+  const sizes = product.colorGroup === "oversize-tee"
+    ? TEE_SIZES
+    : SIZE_ORDER.filter((s) => variants.some((v) => v.size === s))
+  // الألوان المتاحة جوه المنتج نفسه (السويت بانتس: لونين). المنتج بلون واحد (التيشيرت / السويتشيرت) مفيهوش swatch
+  const colorsAvailable = Array.from(new Set(variants.map((v) => v.color)))
+  const showSizeRecommendation = product.colorGroup === "oversize-tee" || SIZE_RECOMMENDATION_ENABLED_FOR_WINTER
+  // تشارت المنتج من صوره (بيترفع بـ prisma/upload-size-charts.ts). التيشيرتات بتستخدم التشارت الافتراضي جوه المودال
+  const sizeChartUrl = product.images?.find((img) => img.url.includes("size-chart-"))?.url
+  const showSizeChart = product.colorGroup === "oversize-tee" || Boolean(sizeChartUrl)
+  const [selectedColor, setSelectedColor] = useState(colorsAvailable[0] ?? "BLACK")
   // Default على M لو متوفر بالمخزون — بيخلي زراير الشراء وواجهة الاختيار ظاهرة وواضحة
   // فورًا من غير ما اليوزر يحس إن الصفحة "معطلة" لحد ما يختار مقاس بنفسه
-  const defaultSize = variants.find((v) => v.size === "M" && v.stockQuantity > 0) ? "M" : ""
+  const defaultSize = variants.find((v) => v.size === "M" && v.color === colorsAvailable[0] && v.stockQuantity > 0) ? "M" : ""
   const [selectedSize, setSelectedSize] = useState(defaultSize)
   const [quantity, setQuantity] = useState(1)
   const [added, setAdded] = useState(false)
@@ -117,15 +142,34 @@ export default function ProductDetailClient({
   const { addItem, items, gifts, setGift, clearGifts, paidQuantity } = useCart()
   const router = useRouter()
 
-  const selectedVariant   = variants.find((v) => v.size === selectedSize)
+  const selectedVariant   = variants.find((v) => v.size === selectedSize && v.color === selectedColor)
   const stockQuantity     = selectedVariant?.stockQuantity ?? 0
   const maxStock          = stockQuantity
   const isSoldOut         = selectedSize ? stockQuantity === 0 : false
   const isLowStock        = selectedSize ? stockQuantity > 0 && stockQuantity <= LOW_STOCK_THRESHOLD : false
   const quantityDisabled  = !selectedSize || isSoldOut
 
-  const productColor = variants[0]?.color || "BLACK"
-  const images = colorImages[productColor] || colorImages.BLACK
+  const productColor = selectedColor
+
+  // اسم اللون اللي بيظهر للعميل: colorLabel من الداتابيز (مثل "أسود محجر") لو موجود، وإلا اسم الـ enum
+  const colorDisplayName = (c: string) => {
+    const label = variants.find((v) => v.color === c)?.colorLabel?.trim()
+    return label || c.charAt(0) + c.slice(1).toLowerCase()
+  }
+
+  const handleColorChange = (c: string) => {
+    setSelectedColor(c)
+    setImgIndex(0)
+    setQuantity(1)
+    // لو المقاس المختار مش متاح باللون الجديد بنمسحه عشان العميل يختار مقاس تاني
+    const stillAvailable = variants.some((v) => v.color === c && v.size === selectedSize && v.stockQuantity > 0)
+    if (!stillAvailable) setSelectedSize("")
+  }
+  // الصور من جدول ProductImage الأول (الخاصة بلون المنتج أو العامة)، ولو المنتج ملوش صور فيه (التيشيرتات دلوقتي) بنرجع للجدول القديم colorImages
+  const dbImages = (product.images ?? [])
+    .filter((img) => img.color === null || img.color === productColor)
+    .map((img) => img.url)
+  const images = dbImages.length > 0 ? dbImages : (colorImages[productColor] || colorImages.BLACK)
 
   // ─── Bundle progress ────────────────────────────────────────────────────
   // بيحسب على إجمالي قطع الكارت الحالي + القطعة اللي هيضيفها دلوقتي (لو مختار size)
@@ -262,15 +306,17 @@ export default function ProductDetailClient({
   }
 
   const buildCartItem = () => {
-    const variant = variants.find((v) => v.size === selectedSize)
+    const variant = variants.find((v) => v.size === selectedSize && v.color === selectedColor)
     if (!variant || variant.stockQuantity === 0) return null
     return {
       variantId: variant.id,
       productName: product.name,
       price: Number(product.price),
       color: variant.color,
+      colorLabel: variant.colorLabel ?? undefined,
       size: variant.size,
       quantity,
+      originalPrice: sale?.originalPrice,
       imageUrl: images[0],
     }
   }
@@ -294,7 +340,7 @@ export default function ProductDetailClient({
 
   const handleBuyNow = () => {
     if (buying) return
-    const variant = variants.find((v) => v.size === selectedSize)
+    const variant = variants.find((v) => v.size === selectedSize && v.color === selectedColor)
     if (!variant || variant.stockQuantity === 0) return
 
     const alreadyInCart = items.find((i) => i.variantId === variant.id)?.quantity ?? 0
@@ -306,8 +352,10 @@ export default function ProductDetailClient({
         productName: product.name,
         price: Number(product.price),
         color: variant.color,
+        colorLabel: variant.colorLabel ?? undefined,
         size: variant.size,
         quantity: toAdd,
+        originalPrice: sale?.originalPrice,
         imageUrl: images[0],
       })
       trackAddToCart({
@@ -733,7 +781,7 @@ export default function ProductDetailClient({
 
         <ShippingInfoBanner />
         <ActiveOfferBanner /> 
-        <OtherColorsBanner currentColor={productColor} suggestedProducts={suggestedProducts} />
+        <OtherColorsBanner currentColor={productColor} currentGroup={product.colorGroup ?? null} suggestedProducts={suggestedProducts} />
         <div className="product-grid" style={{ display: "grid", gridTemplateColumns: "1fr", gap: "40px", marginTop: "24px" }}>
 
           <div
@@ -758,7 +806,7 @@ export default function ProductDetailClient({
                     alt={product.name}
                     fetchPriority={i === 0 ? "high" : undefined}
                     draggable={false}
-                    style={{ width: "100%", height: "100%", objectFit: "cover", display: "block", userSelect: "none" }}
+                    style={{ width: "100%", height: "100%", objectFit: src.includes("size-chart-") ? "contain" : "cover", display: "block", userSelect: "none" }}
                   />
                 </div>
               ))}
@@ -800,18 +848,82 @@ export default function ProductDetailClient({
               <h1 style={{ fontFamily: "Cormorant Garamond, serif", fontSize: "clamp(36px, 6vw, 52px)", fontWeight: 300, lineHeight: 1, marginBottom: "16px", color: "#f0ede6", letterSpacing: "-0.01em" }}>
                 {product.name}
               </h1>
-              <div style={{ display: "flex", alignItems: "baseline", gap: "10px", flexWrap: "wrap" }}>
-                <span style={{ fontFamily: "Cormorant Garamond, serif", fontSize: "32px", fontWeight: 300, color: "#f0ede6" }}>{Number(product.price)}</span>
-                <span style={{ fontSize: "10px", letterSpacing: "0.2em", color: "rgba(240,237,230,0.6)" }}>EGP</span>
-              </div>
+              {sale ? (
+                <div>
+                  <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
+                    <span style={{ fontFamily: "Cormorant Garamond, serif", fontSize: "38px", fontWeight: 400, lineHeight: 1, color: "#f0ede6" }}>{sale.price}</span>
+                    <span style={{ fontSize: "10px", letterSpacing: "0.2em", color: "rgba(240,237,230,0.6)" }}>EGP</span>
+                    <s style={{ fontFamily: "Cormorant Garamond, serif", fontSize: "22px", color: "rgba(240,237,230,0.5)", textDecorationColor: "rgba(240,237,230,0.5)" }}>{sale.originalPrice}</s>
+                    <span style={{ background: ACCENT, color: "#080808", fontSize: "11px", fontWeight: 700, letterSpacing: "0.06em", padding: "5px 9px" }}>-{sale.percentOff}%</span>
+                  </div>
+                  <p style={{ fontSize: "11px", letterSpacing: "0.05em", color: ACCENT, margin: "12px 0 0" }}>You save {sale.savingsPerPiece} EGP</p>
+                </div>
+              ) : (
+                <div style={{ display: "flex", alignItems: "baseline", gap: "10px", flexWrap: "wrap" }}>
+                  <span style={{ fontFamily: "Cormorant Garamond, serif", fontSize: "32px", fontWeight: 300, color: "#f0ede6" }}>{Number(product.price)}</span>
+                  <span style={{ fontSize: "10px", letterSpacing: "0.2em", color: "rgba(240,237,230,0.6)" }}>EGP</span>
+                </div>
+              )}
             </div>
 
-            <ProductInfoTabs />
+            <ProductInfoTabs description={product.colorGroup === "oversize-tee" ? null : product.description} />
+
+            {colorsAvailable.length > 1 && (
+              <div style={{ marginBottom: "20px" }}>
+                <p style={{ fontSize: "9px", letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(240,237,230,0.7)", marginBottom: "12px" }}>
+                  Color
+                </p>
+                <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+                  {colorsAvailable.map((c) => {
+                    const isSelected = c === selectedColor
+                    return (
+                      <button
+                        key={c}
+                        type="button"
+                        aria-label={colorDisplayName(c)}
+                        aria-pressed={isSelected}
+                        onClick={() => handleColorChange(c)}
+                        style={{
+                          flex: "1 1 0", minWidth: "140px",
+                          display: "flex", alignItems: "center", gap: "12px",
+                          padding: "12px 14px", cursor: "pointer",
+                          background: isSelected ? "rgba(200,240,79,0.08)" : "transparent",
+                          border: isSelected ? `1px solid ${ACCENT}` : "1px solid rgba(240,237,230,0.2)",
+                          transition: "all 0.2s",
+                        }}
+                      >
+                        <span
+                          style={{
+                            width: "22px", height: "22px", borderRadius: "50%", flexShrink: 0,
+                            background: SWATCH_COLOR_HEX[c],
+                            border: "1px solid rgba(240,237,230,0.45)",
+                            boxShadow: isSelected ? `0 0 0 2px #080808, 0 0 0 3.5px ${ACCENT}` : "none",
+                            transition: "box-shadow 0.2s",
+                          }}
+                        />
+                        <span
+                          dir="auto"
+                          style={{
+                            fontSize: "14px", letterSpacing: 0, textTransform: "none", whiteSpace: "nowrap",
+                            fontFamily: "'Segoe UI', Tahoma, 'Space Mono', sans-serif",
+                            fontWeight: isSelected ? 700 : 400,
+                            color: isSelected ? "#f0ede6" : "rgba(240,237,230,0.75)",
+                          }}
+                        >
+                          {colorDisplayName(c)}
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
 
             <div style={{ marginBottom: "12px" }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "12px" }}>
                 <p style={{ fontSize: "9px", letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(240,237,230,0.7)", margin: 0 }}>Size</p>
                 <div className="size-tools-row">
+                  {showSizeRecommendation && (
                   <button
                     onClick={() => setSizeGuideTab("FINDER")}
                     className="size-tool-link accent"
@@ -821,6 +933,8 @@ export default function ProductDetailClient({
                     </svg>
                     Size Recommendation
                   </button>
+                  )}
+                  {showSizeChart && (
                   <button
                     onClick={() => setSizeGuideTab("CHART")}
                     className="size-tool-link"
@@ -831,11 +945,12 @@ export default function ProductDetailClient({
                     </svg>
                     Size Chart
                   </button>
+                  )}
                 </div>
               </div>
               <div style={{ display: "flex", gap: "8px" }}>
                 {sizes.map((size) => {
-                  const variant = variants.find((v) => v.size === size)
+                  const variant = variants.find((v) => v.size === size && v.color === selectedColor)
                   const stock = variant?.stockQuantity ?? 0
                   const disabled = stock === 0
                   const isSelected = selectedSize === size
@@ -861,7 +976,7 @@ export default function ProductDetailClient({
                 })}
               </div>
               {(() => {
-                const outOfStockSizes = sizes.filter((size) => (variants.find((v) => v.size === size)?.stockQuantity ?? 0) === 0)
+                const outOfStockSizes = sizes.filter((size) => (variants.find((v) => v.size === size && v.color === selectedColor)?.stockQuantity ?? 0) === 0)
                 if (outOfStockSizes.length === 0) return null
                 return (
                   <p style={{ fontSize: "11px", letterSpacing: "0.03em", color: "rgba(240,237,230,0.85)", marginTop: "10px", marginBottom: 0 }}>
@@ -965,13 +1080,14 @@ export default function ProductDetailClient({
               {suggestedProducts.slice(0, 4).map((p) => {
                 const color = p.variants?.[0]?.color || "BLACK"
                 const colorLabel = color ? color.charAt(0) + color.slice(1).toLowerCase() : ""
-                const productImgs = colorImages[color] || colorImages.BLACK
+                const coverImage = getCoverImage(p.images, color) ?? (colorImages[color] || colorImages.BLACK)[0]
+                const [baseName, ...nameRest] = p.name.split(" — ")
                 return (
                   <Link href={`/products/${p.id}`} key={p.id} className="suggested-card">
                     <div style={{ aspectRatio: "3/4", overflow: "hidden", background: "#111", position: "relative" }}>
                       <img
-                        src={optimizeCloudinaryUrl(productImgs[0], 500)}
-                        alt={`${p.name} — ${colorLabel} oversized t-shirt`}
+                        src={optimizeCloudinaryUrl(coverImage, 500)}
+                        alt={p.name}
                         loading="lazy"
                         className="suggested-img"
                         style={{ width: "100%", height: "100%", objectFit: "cover", opacity: 0.85 }}
@@ -979,8 +1095,13 @@ export default function ProductDetailClient({
                       <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, #080808 0%, rgba(8,8,8,0.5) 20%, transparent 45%)" }} />
                       <div style={{ position: "absolute", bottom: "14px", left: "14px", right: "14px" }}>
                         <p className="suggested-name" style={{ fontFamily: "Cormorant Garamond, serif", fontWeight: 300, color: "#f0ede6", margin: "0 0 5px", lineHeight: 1.15 }}>
-                          Oversize T-Shirt<br />
-                          <span style={{ color: "rgba(240,237,230,0.75)" }}>— {colorLabel}</span>
+                          {baseName}
+                          {nameRest.length > 0 && (
+                            <>
+                              <br />
+                              <span style={{ color: "rgba(240,237,230,0.75)" }}>— {nameRest.join(" — ")}</span>
+                            </>
+                          )}
                         </p>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                           <span style={{ fontSize: "7px", letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(240,237,230,0.6)" }}>
@@ -1003,6 +1124,8 @@ export default function ProductDetailClient({
           open={!!sizeGuideTab}
           onClose={() => setSizeGuideTab(null)}
           initialTab={sizeGuideTab}
+          chartImage={sizeChartUrl}
+          showFinder={showSizeRecommendation}
         />
       )}
     </div>
@@ -1372,19 +1495,25 @@ const SWATCH_COLOR_HEX: Record<string, string> = {
   WHITE: "#f0ede6",
   GREY:  "#8a8a85",
   BEIGE: "#d8c8a8",
+  OLIVE: "#55583a",
 }
 
 function OtherColorsBanner({
   currentColor,
+  currentGroup,
   suggestedProducts,
 }: {
   currentColor: string
+  currentGroup: string | null
   suggestedProducts: SuggestedProduct[]
 }) {
   // نفس المنتج (Oversize T-Shirt) بألوان تانية بس — suggestedProducts أصلاً مفلترة من السيرفر (mysweatpants
   // مستبعدة في getSuggestedProducts)، فاللي تاني بس هو استبعاد نفس اللون الحالي
   const otherColorProducts = suggestedProducts.filter(
-    (p) => (p.variants?.[0]?.color || "BLACK") !== currentColor
+    (p) =>
+      currentGroup !== null &&
+      p.colorGroup === currentGroup &&
+      (p.variants?.[0]?.color || "BLACK") !== currentColor
   )
 
   if (otherColorProducts.length === 0) return null
@@ -1441,7 +1570,8 @@ function ShippingInfoBanner() {
 // Product info accordion — Description / Shipping & Returns / Return Policies
 // ─────────────────────────────────────────────────────────────────────────
 
-function ProductInfoTabs() {
+// description: وصف المنتج من الداتابيز. لو null أو فاضي (التيشيرتات) بتظهر قايمة التيشيرت القديمة (Material / Fit / Construction)
+function ProductInfoTabs({ description }: { description: string | null }) {
   const [openSection, setOpenSection] = useState<string | null>(null)
 
   const toggle = (key: string) => setOpenSection((prev) => (prev === key ? null : key))
@@ -1450,7 +1580,9 @@ function ProductInfoTabs() {
     {
       key: "description",
       title: "Description",
-      content: (
+      content: description?.trim() ? (
+        <span style={{ whiteSpace: "pre-line" }}>{description.trim()}</span>
+      ) : (
         <>
           <strong>Material:</strong> 100% Premium Interlock Cotton<br />
           <strong>Fit:</strong> Relaxed Oversized Boxy Fit<br />

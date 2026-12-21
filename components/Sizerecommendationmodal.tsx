@@ -48,10 +48,14 @@ export default function SizeRecommendationModal({
   open,
   onClose,
   initialTab = "FINDER",
+  chartImage = SIZE_CHART_IMAGE,
+  showFinder = true,
 }: {
   open: boolean
   onClose: () => void
   initialTab?: Tab
+  chartImage?: string // صورة السايز تشارت الخاصة بالمنتج (الشتا). الافتراضي تشارت التيشيرتات
+  showFinder?: boolean // false = تشارت بس من غير تاب الـ Size Recommendation
 }) {
   const [tab, setTab] = useState<Tab>(initialTab)
   const [heightCm, setHeightCm] = useState("")
@@ -516,7 +520,7 @@ export default function SizeRecommendationModal({
           {/* Header: eyebrow/heading + close */}
           <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "16px" }}>
             <div>
-              <p className="sf-eyebrow">Find My Size</p>
+              <p className="sf-eyebrow">{showFinder ? "Find My Size" : "Size Guide"}</p>
               <h2 id="size-finder-title" className="sf-heading">
                 {tab === "FINDER" ? "Size Recommendation" : "Size Chart"}
               </h2>
@@ -529,7 +533,7 @@ export default function SizeRecommendationModal({
           </div>
 
           {/* Tabs */}
-          <div className="sf-tabs" role="tablist" aria-label="Size guide">
+          <div className="sf-tabs" role="tablist" aria-label="Size guide" style={showFinder ? undefined : { display: "none" }}>
             <button
               role="tab"
               aria-selected={tab === "FINDER"}
@@ -550,7 +554,7 @@ export default function SizeRecommendationModal({
 
           {tab === "CHART" ? (
             <div className="sf-chart-panel">
-              <img src={optimizeCloudinaryUrl(SIZE_CHART_IMAGE, 700)} alt="Size Chart" className="sf-chart-img" />
+              <img src={optimizeCloudinaryUrl(chartImage, 900)} alt="Size Chart" className="sf-chart-img" />
             </div>
           ) : (
             <div className="sf-tab-in">

@@ -303,6 +303,6 @@ export async function syncAllInventory() {
 // ─── Main sync trigger (بيتستخدم من الـ orders route) ────────────────────────
 
 export async function syncToSheets(order: SyncOrder) {
-  await appendToSalesSheet(order)
+  // متابعة المبيعات متعطّلة — الشيت بيتابع المخزون بس. لإرجاعها رجّع السطر: await appendToSalesSheet(order)
   await updateInventorySheet(order)
 }

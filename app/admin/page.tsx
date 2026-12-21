@@ -111,7 +111,16 @@ type Stats = {
   awaitingInstapay: number
   toShip: number
   byStatus: Record<string, number>
+  archiveOpen: number
 }
+
+type Season = "WINTER" | "ARCHIVE" | "ALL"
+
+const SEASONS: { value: Season; label: string }[] = [
+  { value: "WINTER", label: "Winter — الحالي" },
+  { value: "ARCHIVE", label: "Summer — الأرشيف" },
+  { value: "ALL", label: "الكل" },
+]
 
 export default function AdminPage() {
   const { user, token, logout } = useAuth()
@@ -126,6 +135,7 @@ export default function AdminPage() {
   const [syncing, setSyncing] = useState(false)
   const [syncMsg, setSyncMsg] = useState<string | null>(null)
   const [filterStatus, setFilterStatus] = useState("ALL")
+  const [season, setSeason] = useState<Season>("WINTER")
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState("")
   const [debouncedSearch, setDebouncedSearch] = useState("")
@@ -155,7 +165,7 @@ export default function AdminPage() {
     else setRefreshing(true)
     setLoadError(null)
     try {
-      const params = new URLSearchParams({ page: String(page), limit: "20" })
+      const params = new URLSearchParams({ page: String(page), limit: "20", season })
       if (filterStatus !== "ALL") params.set("status", filterStatus)
       if (debouncedSearch) params.set("search", debouncedSearch)
 
@@ -181,11 +191,11 @@ export default function AdminPage() {
       setRefreshing(false)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token, page, filterStatus, debouncedSearch])
+  }, [token, page, filterStatus, debouncedSearch, season])
 
   const fetchStats = useCallback(async () => {
     try {
-      const res = await fetch("/api/admin/orders/stats", {
+      const res = await fetch(`/api/admin/orders/stats?season=${season}`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (res.status === 401) { logout(); router.push("/login?expired=1"); return }
@@ -196,7 +206,7 @@ export default function AdminPage() {
       // الأرقام مش حرجة زي جدول الأوردرات نفسه — لو فشلت بنسيبها من غير ما نوقف الصفحة
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token])
+  }, [token, season])
 
   useEffect(() => {
     if (!hydrated) return
@@ -204,7 +214,7 @@ export default function AdminPage() {
     if (user.role !== "ADMIN") { router.push("/"); return }
     queueMicrotask(() => { fetchOrders(); fetchStats() })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, hydrated, page, filterStatus, debouncedSearch])
+  }, [user, hydrated, page, filterStatus, debouncedSearch, season])
 
   // ترتيب التقدم الطبيعي للأوردر — مستخدم بس لتحديد لو التغيير "رجوع للخلف" (محتاج
   // تأكيد)، مش لفرض أي ترتيب حقيقي على التدفق
@@ -420,6 +430,21 @@ export default function AdminPage() {
             </button>
           </div>
         </div>
+
+        {/* السيزون — بيفلتر الأرقام والأوردرات مع بعض. الأرشيف محفوظ زي ما هو */}
+        <div style={{ display: "flex", gap: "8px", marginBottom: "16px", flexWrap: "wrap" }}>
+          {SEASONS.map((s) => (
+            <button key={s.value} aria-pressed={season === s.value} onClick={() => { setSeason(s.value); setFilterStatus("ALL"); setPage(1); setStats(null) }} style={{ padding: "10px 18px", fontSize: "11px", borderRadius: "2px", fontWeight: season === s.value ? 700 : 400, background: season === s.value ? "#f0ede6" : "transparent", color: season === s.value ? "#080808" : "rgba(240,237,230,0.65)", border: season === s.value ? "1px solid #f0ede6" : "1px solid rgba(240,237,230,0.2)", cursor: "pointer", fontFamily: "Space Mono, monospace" }}>
+              {s.label}
+            </button>
+          ))}
+        </div>
+
+        {season === "WINTER" && stats && stats.archiveOpen > 0 && (
+          <button onClick={() => { setSeason("ARCHIVE"); setFilterStatus("ALL"); setPage(1); setStats(null) }} style={{ display: "block", width: "100%", textAlign: "start", padding: "12px 14px", marginBottom: "16px", fontSize: "11px", borderRadius: "2px", background: "rgba(240,180,110,0.06)", color: "rgba(240,180,110,1)", border: "1px solid rgba(240,180,110,0.3)", cursor: "pointer", fontFamily: "Space Mono, monospace" }}>
+            فيه {stats.archiveOpen} أوردر قديم لسه ماخلصش — افتح الأرشيف
+          </button>
+        )}
 
         {/* Stats — 4 أعمدة على desktop (صف واحد مستغل للمساحة الأفقية)، 2 عمود على الموبايل —
             كل كارت لون دال على طبيعته (أخضر=Revenue إيجابي، برتقالي=Awaiting محتاج أكشن) */}

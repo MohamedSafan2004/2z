@@ -39,7 +39,7 @@ export default function PromoCard({
 
   useEffect(() => {
     if (promoApplied) {
-      setJustApplied(true)
+      queueMicrotask(() => setJustApplied(true))
       const t = setTimeout(() => setJustApplied(false), 700)
       return () => clearTimeout(t)
     }
@@ -47,7 +47,7 @@ export default function PromoCard({
 
   useEffect(() => {
     if (promoError) {
-      setShake(true)
+      queueMicrotask(() => setShake(true))
       const t = setTimeout(() => setShake(false), 500)
       return () => clearTimeout(t)
     }
