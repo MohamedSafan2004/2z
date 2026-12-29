@@ -4,9 +4,9 @@ import { db } from "@/lib/db"
 import ProductDetailClient from "@/components/ProductDetailClient"
 import { getCoverImage } from "@/lib/product-images"
 
-// بيتخزن لمدة 300 ثانية بدل force-dynamic — نفس السبب اللي في Home وProducts. وبيتحدث فورًا لما الستوك أو المنتج يتغيّر (lib/revalidate.ts). الصفحة دي بتتفتح
+// بيتخزن لمدة 3600 ثانية (ساعة) بدل force-dynamic — نفس السبب اللي في Home وProducts. وبيتحدث فورًا لما الستوك أو المنتج يتغيّر (lib/revalidate.ts). الصفحة دي بتتفتح
 // لكل منتج، وكانت بتعمل findUnique + findMany كاملين في *كل* زيارة بدون أي كاشينج.
-export const revalidate = 300
+export const revalidate = 3600
 
 const SITE_URL = "https://www.2zstore.com"
 

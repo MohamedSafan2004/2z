@@ -35,10 +35,10 @@ const SWATCH_HEX: Record<string, string> = {
   OLIVE: "#55583a",
 }
 
-// بيتخزن لمدة 300 ثانية بدل force-dynamic — نفس السبب اللي في Home page. وبيتحدث فورًا لما الستوك أو المنتج يتغيّر (lib/revalidate.ts). الصفحة دي من
+// بيتخزن لمدة 3600 ثانية (ساعة) بدل force-dynamic — نفس السبب اللي في Home page. وبيتحدث فورًا لما الستوك أو المنتج يتغيّر (lib/revalidate.ts). الصفحة دي من
 // الأكتر زيارة في الموقع (كل من بيفتح Products) وكانت بتعمل findMany كامل
 // في *كل* زيارة بدون أي كاشينج.
-export const revalidate = 300
+export const revalidate = 3600
 
 // بتضيف تحويلات Cloudinary (ضغط تلقائي + WebP + تصغير المقاس) من غير ما تلمس الصورة الأصلية
 function optimizeCloudinaryUrl(url: string, width: number): string {
